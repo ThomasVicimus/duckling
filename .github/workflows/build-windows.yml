@@ -43,8 +43,8 @@ jobs:
         with:
           name: duckling-windows-portable
           path: |
-            src-tauri/target/release/duckling.exe
-            src-tauri/target/release/duckdb.dll
+            target/release/duckling.exe
+            target/release/*.dll
           if-no-files-found: warn
 
       - name: Upload installers (NSIS & MSI)
@@ -52,6 +52,6 @@ jobs:
         with:
           name: duckling-windows-installers
           path: |
-            src-tauri/target/release/bundle/nsis/*.exe
-            src-tauri/target/release/bundle/msi/*.msi
+            target/release/bundle/nsis/*.exe
+            target/release/bundle/msi/*.msi
           if-no-files-found: error
