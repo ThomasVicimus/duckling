@@ -15,8 +15,9 @@ import { useSettingStore } from '@/stores/setting';
 
 const CATEGORY_ORDER: HotkeyCategory[] = [
   'general',
-  'editor',
   'tabs',
+  'table',
+  'editor',
   'tree',
 ];
 

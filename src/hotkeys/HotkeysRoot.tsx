@@ -1,6 +1,9 @@
+import { useLingui } from '@lingui/react/macro';
 import { HotkeysProvider } from '@tanstack/react-hotkeys';
+import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { useCallback, useState, type ReactNode } from 'react';
+import { toast } from 'sonner';
 
 import { OpenAnythingDialog } from '@/components/custom/OpenAnythingDialog';
 import { createScratchEditor } from '@/lib/scratchSql';
@@ -13,6 +16,12 @@ import {
   useSelectedNodeStore,
   type NodeContextType,
 } from '@/stores/dbList';
+import {
+  extractFileName,
+  getSidebarFocus,
+  getTabFocus,
+  resolveTabSourcePath,
+} from '@/stores/focusBridge';
 import {
   getSidebarLayout,
   resolvePanelSide,
@@ -39,11 +48,18 @@ function isConnectionRoot(node: NodeContextType | null): boolean {
   return false;
 }
 
+function hasOpenOverlay(): boolean {
+  return Boolean(
+    document.querySelector('[role="dialog"], [role="menu"], [role="listbox"]'),
+  );
+}
+
 /**
- * Global + tree-scoped hotkey bindings.
+ * Global + tree-scoped + table-scoped hotkey bindings.
  * Editor run/format stay in Monaco (displayOnly in registry).
  */
 function HotkeysBindings({ children }: { children: ReactNode }) {
+  const { t } = useLingui();
   const [helpOpen, setHelpOpen] = useState(false);
   const openAnythingOpen = useAtomValue(openAnythingOpenAtom);
   const setOpenAnythingOpen = useSetAtom(openAnythingOpenAtom);
@@ -53,10 +69,31 @@ function HotkeysBindings({ children }: { children: ReactNode }) {
   const updateDB = useDBListStore((s) => s.updateByConfig);
   const updateTab = useTabsStore((s) => s.update);
   const removeTab = useTabsStore((s) => s.remove);
+  const reopenClosed = useTabsStore((s) => s.reopenClosed);
+  const activateRelative = useTabsStore((s) => s.activateRelative);
   const currentId = useTabsStore((s) => s.currentId);
   const tabs = useTabsStore((s) => s.tabs);
 
   const treeEnabled = !!selectedNode && !helpOpen && !openAnythingOpen;
+  const tableEnabled = !!currentId && !helpOpen && !openAnythingOpen;
+
+  const ensureDatabaseSidebarOpen = useCallback(
+    (afterOpen: () => void) => {
+      const layout = getSidebarLayout();
+      const side = resolvePanelSide(
+        layout.panelSides,
+        'database',
+        layout.side,
+      );
+      setActivePanels((prev) =>
+        prev[side] === 'database' ? prev : { ...prev, [side]: 'database' },
+      );
+      requestAnimationFrame(() => {
+        requestAnimationFrame(afterOpen);
+      });
+    },
+    [setActivePanels],
+  );
 
   useAppHotkey('sidebar.toggle', () => {
     setActivePanels((prev) => {
@@ -73,12 +110,64 @@ function HotkeysBindings({ children }: { children: ReactNode }) {
     });
   });
 
+  useAppHotkey('sidebar.focusSearch', () => {
+    ensureDatabaseSidebarOpen(() => {
+      getSidebarFocus()?.focusSearch();
+    });
+  });
+
+  useAppHotkey('focus.toggleSidebarContent', () => {
+    const sidebar = getSidebarFocus();
+    if (sidebar?.isSidebarFocused()) {
+      const handled = getTabFocus(currentId)?.focusContent();
+      if (!handled) {
+        const editorEl = document.querySelector<HTMLElement>(
+          '.monaco-editor textarea',
+        );
+        editorEl?.focus();
+      }
+    } else {
+      ensureDatabaseSidebarOpen(() => {
+        getSidebarFocus()?.focusTree();
+      });
+    }
+  });
+
   useAppHotkey('hotkeys.help', () => {
     setHelpOpen((o) => !o);
   });
 
   useAppHotkey('openAnything', () => {
     setOpenAnythingOpen((o) => !o);
+  });
+
+  const resolveContextPath = useCallback((): string | null => {
+    if (getSidebarFocus()?.isSidebarFocused() && selectedNode) {
+      const nodePath =
+        (selectedNode as { path?: string }).path || selectedNode.tableId;
+      if (nodePath) return nodePath;
+    }
+    const tabHandlerPath = getTabFocus(currentId)?.getSourcePath?.();
+    if (tabHandlerPath) return tabHandlerPath;
+    const activeTab = currentId ? tabs[currentId] : undefined;
+    return resolveTabSourcePath(activeTab);
+  }, [currentId, selectedNode, tabs]);
+
+  useAppHotkey('copy.path', () => {
+    const path = resolveContextPath();
+    if (!path) return;
+    void writeText(path).then(() => {
+      toast.success(t`Copied path`);
+    });
+  });
+
+  useAppHotkey('copy.filename', () => {
+    const path = resolveContextPath();
+    if (!path) return;
+    const filename = extractFileName(path);
+    void writeText(filename).then(() => {
+      toast.success(t`Copied: ${filename}`);
+    });
   });
 
   useAppHotkey(
@@ -89,6 +178,134 @@ function HotkeysBindings({ children }: { children: ReactNode }) {
       removeTab(currentId, tab?.type === 'editor');
     },
     { enabled: !!currentId },
+  );
+
+  useAppHotkey('tab.reopen', () => {
+    reopenClosed();
+  });
+
+  useAppHotkey(
+    'tab.next',
+    () => {
+      activateRelative(1);
+    },
+    { enabled: !!currentId },
+  );
+
+  useAppHotkey(
+    'tab.prev',
+    () => {
+      activateRelative(-1);
+    },
+    { enabled: !!currentId },
+  );
+
+  const withTableGuard = useCallback(
+    (fn: () => void) => (event: KeyboardEvent) => {
+      if (isEditableTarget(event.target)) return;
+      if (getSidebarFocus()?.isSidebarFocused()) return;
+      if (hasOpenOverlay()) return;
+      if (!getTabFocus(currentId)) return;
+      event.preventDefault();
+      fn();
+    },
+    [currentId],
+  );
+
+  useAppHotkey(
+    'table.jumpToColumn',
+    () => {
+      getTabFocus(currentId)?.openJumpToColumn?.();
+    },
+    { enabled: tableEnabled },
+  );
+
+  useAppHotkey(
+    'table.focusWhere',
+    () => {
+      getTabFocus(currentId)?.focusWhere?.();
+    },
+    { enabled: tableEnabled },
+  );
+
+  useAppHotkey(
+    'table.fillWhereFromCell',
+    withTableGuard(() => {
+      getTabFocus(currentId)?.fillWhereFromCell?.();
+    }),
+    { enabled: tableEnabled, preventDefault: false },
+  );
+
+  useAppHotkey(
+    'table.sortColumn',
+    withTableGuard(() => {
+      getTabFocus(currentId)?.cycleSort?.();
+    }),
+    { enabled: tableEnabled, preventDefault: false },
+  );
+
+  useAppHotkey(
+    'table.columnProfile',
+    withTableGuard(() => {
+      getTabFocus(currentId)?.openColumnProfile?.();
+    }),
+    { enabled: tableEnabled, preventDefault: false },
+  );
+
+  useAppHotkey(
+    'table.copyFieldName',
+    withTableGuard(() => {
+      getTabFocus(currentId)?.copyFieldName?.();
+    }),
+    { enabled: tableEnabled, preventDefault: false },
+  );
+
+  useAppHotkey(
+    'table.columnMenu',
+    withTableGuard(() => {
+      getTabFocus(currentId)?.openColumnMenu?.();
+    }),
+    { enabled: tableEnabled, preventDefault: false },
+  );
+
+  useAppHotkey(
+    'table.prevPage',
+    withTableGuard(() => {
+      getTabFocus(currentId)?.prevPage?.();
+    }),
+    { enabled: tableEnabled, preventDefault: false },
+  );
+
+  useAppHotkey(
+    'table.nextPage',
+    withTableGuard(() => {
+      getTabFocus(currentId)?.nextPage?.();
+    }),
+    { enabled: tableEnabled, preventDefault: false },
+  );
+
+  useAppHotkey(
+    'table.toggleValueViewer',
+    withTableGuard(() => {
+      getTabFocus(currentId)?.toggleValueViewer?.();
+    }),
+    { enabled: tableEnabled, preventDefault: false },
+  );
+
+  useAppHotkey(
+    'table.pageUp',
+    withTableGuard(() => {
+      getTabFocus(currentId)?.moveRows?.(-30);
+    }),
+    { enabled: tableEnabled, preventDefault: false },
+  );
+
+  useAppHotkey(
+    'table.pageDown',
+    withTableGuard(() => {
+      getTabFocus(currentId)?.moveRows?.(30);
+    }),
+    { enabled: tableEnabled, preventDefault: false },
   );
 
   const withTreeGuard = useCallback(

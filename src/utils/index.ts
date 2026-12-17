@@ -76,25 +76,30 @@ export function uniqueArray<T>(arr: T[]) {
   return Array.from(arr.filter((item) => !seen.has(item) && seen.add(item)));
 }
 
-export function filterTree(node: TreeNode | NodeElementType, filter?: string) {
+export function filterTree(
+  node: TreeNode | NodeElementType,
+  filter?: string,
+  options?: { caseSensitive?: boolean },
+) {
   if (!node) return null;
   if (isEmpty(filter)) return node;
 
-  // 检查当前节点的值是否包含字符串
-  const isMatch = node.path?.includes(filter as string);
+  const caseSensitive = options?.caseSensitive ?? false;
+  const rawFilter = filter as string;
+  const isMatch = caseSensitive
+    ? node.path?.includes(rawFilter)
+    : node.path?.toLowerCase().includes(rawFilter.toLowerCase());
   if (isMatch) {
     return node;
   }
-  // 递归处理子节点
   const children = (node.children
-    ?.map((child) => filterTree(child, filter))
+    ?.map((child) => filterTree(child, filter, options))
     .filter(Boolean) ?? []) as TreeNode[];
 
-  // 如果当前节点或其子节点包含字符串，则保留当前节点
   if (children.length > 0) {
     return { ...node, children };
   }
-  return null; // 否则过滤当前节点
+  return null;
 }
 
 export function convertId(

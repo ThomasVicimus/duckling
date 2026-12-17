@@ -8,6 +8,7 @@ import {
 } from 'react';
 
 import { CanvasTable } from '@/components/tables/CanvasTable';
+import type { TableGridHandle } from '@/components/tables/gridHandle';
 import { TanStackDataTable } from '@/components/tables/TanStackDataTable';
 import {
   ResizableHandle,
@@ -46,6 +47,8 @@ export type TableDataPanelProps = {
   dialect?: string;
   beforeTable?: ReactNode;
   emptyOverlay?: ReactNode;
+  gridHandleRef?: React.Ref<TableGridHandle>;
+  onSelectedCellChange?: (cell: SelectedCellType | null) => void;
 };
 
 export function TableDataPanel({
@@ -71,17 +74,23 @@ export function TableDataPanel({
   dialect,
   beforeTable,
   emptyOverlay,
+  gridHandleRef,
+  onSelectedCellChange,
 }: TableDataPanelProps) {
   const [selectedCell, setSelectCell] = useState<SelectedCellType | null>();
   const [selectedCellInfos, setSelectedCellInfos] = useState<
     SelectedCellType[][] | null
   >();
 
-  const onSelectedCell = useCallback((arg: SelectedCellType | null) => {
-    startTransition(() => {
-      setSelectCell(arg);
-    });
-  }, []);
+  const onSelectedCell = useCallback(
+    (arg: SelectedCellType | null) => {
+      onSelectedCellChange?.(arg);
+      startTransition(() => {
+        setSelectCell(arg);
+      });
+    },
+    [onSelectedCellChange],
+  );
 
   const onSelectedCellInfos = useCallback(
     (cells: SelectedCellType[][] | null) => {
@@ -129,6 +138,7 @@ export function TableDataPanel({
                 onOrderByColumn={onOrderByColumn}
                 onDrillDown={onDrillDown}
                 dialect={dialect}
+                gridHandleRef={gridHandleRef}
               />
             </Suspense>
           </div>

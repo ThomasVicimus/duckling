@@ -17,11 +17,13 @@ import { toast } from 'sonner';
 import {
   useCallback,
   useEffect,
+  useImperativeHandle,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type ClipboardEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 
@@ -133,6 +135,7 @@ function TanStackDataTableInner({
   filterField,
   columnHiding = true,
   dialect = 'generic',
+  gridHandleRef,
 }: TableProps & { schema: SchemaType[] }) {
   const { t } = useLingui();
   const fontFamily = useTableFontFamily();
@@ -362,6 +365,128 @@ function TanStackDataTableInner({
     setFocus({ row, col });
     setAnchor((current) => (extend && current ? current : { row, col }));
     scrollRef.current?.focus();
+  };
+
+  useImperativeHandle(
+    gridHandleRef,
+    () => ({
+      focusGrid: () => {
+        const el = scrollRef.current;
+        if (!el) return false;
+        el.focus();
+        if (!focus && rows.length > 0 && leaf.length > 1) {
+          const next = { row: 1, col: 1 };
+          setFocus(next);
+          setAnchor(next);
+        }
+        return true;
+      },
+      isGridFocused: () => {
+        const active = document.activeElement;
+        return !!(active && scrollRef.current?.contains(active));
+      },
+      scrollToColumn: (columnName: string) => {
+        const el = scrollRef.current;
+        if (!el) return false;
+        const colIdx = leaf.findIndex((c) => c.id === columnName);
+        if (colIdx < 0) return false;
+        const row = focus ? Math.max(1, Math.min(rows.length, focus.row)) : rows.length > 0 ? 1 : 0;
+        const centerIdx = center.findIndex((c) => c.id === columnName);
+        if (centerIdx >= 0) {
+          const targetLeft = centerStarts[centerIdx] ?? 0;
+          el.scrollLeft = Math.max(0, targetLeft - 40);
+        }
+        selectAt(row, colIdx, false);
+        return true;
+      },
+      moveRows: (delta: number) => {
+        if (rows.length === 0 || leaf.length <= 1) return false;
+        const curCol = focus ? focus.col : 1;
+        const curRow = focus ? focus.row : 1;
+        const nextRow = Math.max(1, Math.min(rows.length, curRow + delta));
+        selectAt(nextRow, curCol, false);
+        rowVirtualizer.scrollToIndex(nextRow - 1, { align: 'auto' });
+        return true;
+      },
+      getSelectedColumnAnchor: () => {
+        const el = scrollRef.current;
+        if (!el || leaf.length <= 1) return null;
+        const colIdx = focus ? Math.max(1, Math.min(leaf.length - 1, focus.col)) : 1;
+        const column = leaf[colIdx];
+        if (!column || column.id === '#' || column.id === '__field') return null;
+        const headerEl = el.querySelector<HTMLElement>(
+          `[data-cell="true"][data-row="0"][data-col="${colIdx}"]`,
+        );
+        const rect = headerEl
+          ? headerEl.getBoundingClientRect()
+          : {
+              left: el.getBoundingClientRect().left + 48,
+              top: el.getBoundingClientRect().top,
+              width: 120,
+              height: HEADER_H,
+            };
+        return {
+          columnName: column.id,
+          rect: {
+            left: rect.left,
+            top: rect.top,
+            width: rect.width,
+            height: rect.height,
+          },
+        };
+      },
+      pinColumnLeft: (columnName: string) => {
+        setColumnPinning((prev) =>
+          columnPinningFor(
+            [
+              ...(prev.start ?? []).filter(
+                (id: string) => id !== '#' && id !== columnName,
+              ),
+              columnName,
+            ],
+            (prev.end ?? []).filter((id: string) => id !== columnName),
+          ),
+        );
+      },
+      pinColumnRight: (columnName: string) => {
+        setColumnPinning((prev) =>
+          columnPinningFor(
+            (prev.start ?? []).filter((id: string) => id !== columnName),
+            [
+              columnName,
+              ...(prev.end ?? []).filter((id: string) => id !== columnName),
+            ],
+          ),
+        );
+      },
+      clearPinnedColumns: () => {
+        setColumnPinning(columnPinningFor([], []));
+      },
+    }),
+    [center, centerStarts, focus, leaf, rowVirtualizer, rows.length],
+  );
+
+  const handleGridKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (
+      event.key !== 'ArrowUp' &&
+      event.key !== 'ArrowDown' &&
+      event.key !== 'ArrowLeft' &&
+      event.key !== 'ArrowRight'
+    ) {
+      return;
+    }
+    if (rows.length === 0 || leaf.length <= 1) return;
+    event.preventDefault();
+    const curRow = focus ? focus.row : 1;
+    const curCol = focus ? focus.col : 1;
+    let nextRow = curRow;
+    let nextCol = curCol;
+    if (event.key === 'ArrowUp') nextRow = Math.max(1, curRow - 1);
+    if (event.key === 'ArrowDown') nextRow = Math.min(rows.length, curRow + 1);
+    if (event.key === 'ArrowLeft') nextCol = Math.max(1, curCol - 1);
+    if (event.key === 'ArrowRight') nextCol = Math.min(leaf.length - 1, curCol + 1);
+    selectAt(nextRow, nextCol, event.shiftKey);
+    rowVirtualizer.scrollToIndex(nextRow - 1, { align: 'auto' });
   };
 
   const displayOf = (cell: SelectedCellType | null) => {
@@ -601,6 +726,7 @@ function TanStackDataTableInner({
           className="h-full min-h-0 w-full overflow-auto bg-background text-foreground outline-none"
           style={{ fontFamily }}
           onCopy={onCopy}
+          onKeyDown={handleGridKeyDown}
           onPointerUp={() => {
             dragging.current = false;
           }}

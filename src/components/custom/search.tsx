@@ -19,8 +19,9 @@ export const SearchInput = React.forwardRef<
   HTMLInputElement,
   React.ComponentProps<typeof Input> & {
     history?: SearchInputHistoryProps;
+    endAdornment?: React.ReactNode;
   }
->(({ className, placeholder, history, ...props }, ref) => {
+>(({ className, placeholder, history, endAdornment, ...props }, ref) => {
   const { t } = useLingui();
   return (
     <div
@@ -48,9 +49,12 @@ export const SearchInput = React.forwardRef<
       <Input
         ref={ref}
         placeholder={placeholder ?? t`Search`}
-        className="h-8 pl-2 py-0.5 text-xs focus-visible:ring-0 shadow-none rounded-none border-none transition-none"
+        className="h-8 flex-1 min-w-0 pl-2 py-0.5 text-xs focus-visible:ring-0 shadow-none rounded-none border-none transition-none"
         {...props}
       />
+      {endAdornment ? (
+        <div className="mr-1 flex shrink-0 items-center">{endAdornment}</div>
+      ) : null}
     </div>
   );
 });

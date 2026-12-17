@@ -194,6 +194,8 @@ export type SettingState = {
    * Missing keys fall back to the built-in registry defaults.
    */
   hotkey_overrides?: Record<string, string>;
+  /** Whether the left sidebar search bar matches case-sensitively (default false). */
+  sidebar_search_case_sensitive?: boolean;
 };
 
 export const defaultSqlFormatterOptions: SqlFormatterOptions = {
@@ -275,6 +277,7 @@ export const defaultSettings: SettingState = {
     preset: 'default',
   },
   hotkey_overrides: {},
+  sidebar_search_case_sensitive: false,
 };
 
 export function resolveSqlFormatterOptions(
@@ -423,6 +426,14 @@ export function resetPanelSides() {
   setSettings((s) => ({
     sidebar: { ...resolveSidebarLayout(s.sidebar), panelSides: {} },
   }));
+}
+
+export function useSidebarSearchCaseSensitive(): boolean {
+  return useSettingStore((s) => s.sidebar_search_case_sensitive ?? false);
+}
+
+export function setSidebarSearchCaseSensitive(caseSensitive: boolean) {
+  setSettings({ sidebar_search_case_sensitive: caseSensitive });
 }
 
 export function resolveSessionIdleTtlMinutes(

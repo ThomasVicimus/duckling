@@ -1,0 +1,57 @@
+name: Build Windows (Installer & Portable)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/keyboard-shortcuts
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    env:
+      DUCKDB_DOWNLOAD_LIB: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.7.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: . -> target
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Compile i18n catalogs
+        run: pnpm i18n:compile
+
+      - name: Build Tauri Windows bundle
+        run: pnpm tauri build --config src-tauri/tauri.ci-unsigned.conf.json
+
+      - name: Upload portable executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: duckling-windows-portable
+          path: |
+            src-tauri/target/release/duckling.exe
+            src-tauri/target/release/duckdb.dll
+          if-no-files-found: warn
+
+      - name: Upload installers (NSIS & MSI)
+        uses: actions/upload-artifact@v4
+        with:
+          name: duckling-windows-installers
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/msi/*.msi
+          if-no-files-found: error

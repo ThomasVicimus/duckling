@@ -281,6 +281,9 @@ export function TreeViewInner({
     rootItemId: ROOT,
     getItemName: (item) => item.getItemData()?.name,
     isItemFolder: (item) => !!item.getItemData()?.children,
+    onPrimaryAction: (item) => {
+      onDoubleClickNode(item);
+    },
     scrollToItem: (item) => {
       virtualizer.current?.scrollToIndex(item.getItemMeta().index, {
         align: 'center',
@@ -376,6 +379,7 @@ export function TreeViewInner({
 interface TreeViewProps {
   dbList: DBType[];
   search?: string;
+  caseSensitive?: boolean;
   onPrepareReveal?: () => void;
   revealActive?: boolean;
   ref?: React.Ref<unknown>;
@@ -384,6 +388,7 @@ interface TreeViewProps {
 export function TreeView({
   dbList,
   search,
+  caseSensitive = false,
   onPrepareReveal,
   revealActive = true,
   ref,
@@ -395,9 +400,11 @@ export function TreeView({
     const _treeData = buildDatabaseTreeData(dbList);
 
     return convertTreeToMap(
-      filterTree(_treeData as NodeElementType, search) as NodeElementType,
+      filterTree(_treeData as NodeElementType, search, {
+        caseSensitive,
+      }) as NodeElementType,
     );
-  }, [dbList, search]);
+  }, [caseSensitive, dbList, search]);
 
   const handleSelectNode = (item: ItemInstance<Node3Type>) => {
     const itemData = item.getItemData()?.data;

@@ -1,17 +1,24 @@
 import { TreeInstance } from '@headless-tree/core';
 import { useLingui } from '@lingui/react/macro';
 import { invoke } from '@tauri-apps/api/core';
+import { CaseSensitive } from 'lucide-react';
 import { nanoid } from 'nanoid';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { getDB } from '@/api';
 import { useRevealInSidebar } from '@/hooks/useRevealInSidebar';
 import { isLocatableTab } from '@/lib/revealInSidebar';
+import { cn } from '@/lib/utils';
 import { SideToolbar } from '@/pages/sidebar/SideToolbar';
 import { useDBListStore } from '@/stores/dbList';
 import { useDbSearchHistoryStore } from '@/stores/dbSearchHistory';
+import { registerSidebarFocus } from '@/stores/focusBridge';
 import { useQuerySessionStore } from '@/stores/querySession';
 import { getEffectiveTab } from '@/stores/reveal';
+import {
+  setSidebarSearchCaseSensitive,
+  useSidebarSearchCaseSensitive,
+} from '@/stores/setting';
 import { TableContextType, useTabsStore } from '@/stores/tabs';
 
 import { SearchInput } from '@/components/custom/search';
@@ -59,8 +66,47 @@ export function DBTree({ panelActive = true }: { panelActive?: boolean }) {
   useInitOpenFiles();
 
   const [search, setSearch] = useState('');
+  const caseSensitive = useSidebarSearchCaseSensitive();
 
+  const containerRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const treeRef = useRef<TreeInstance<unknown>>(null);
+
+  useEffect(() => {
+    if (!panelActive) return;
+    return registerSidebarFocus({
+      focusTree: () => {
+        const tree = treeRef.current;
+        const focused = tree?.getFocusedItem?.();
+        const items = tree?.getItems?.() ?? [];
+        const target = focused ?? items[0];
+        if (target) {
+          target.setFocused?.();
+          target.scrollTo?.({ block: 'nearest' });
+          const el = target.getElement?.();
+          if (el instanceof HTMLElement) {
+            el.focus();
+            return;
+          }
+        }
+        const treeEl = containerRef.current?.querySelector<HTMLElement>(
+          '[role="treeitem"]',
+        );
+        treeEl?.focus();
+      },
+      focusSearch: () => {
+        const input = searchInputRef.current;
+        if (input) {
+          input.focus();
+          input.select();
+        }
+      },
+      isSidebarFocused: () => {
+        const active = document.activeElement;
+        return !!(active && containerRef.current?.contains(active));
+      },
+    });
+  }, [panelActive]);
   const reveal = useRevealInSidebar();
   const prepareReveal = useCallback(() => {
     setSearch('');
@@ -101,7 +147,10 @@ export function DBTree({ panelActive = true }: { panelActive?: boolean }) {
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden">
+    <div
+      ref={containerRef}
+      className="flex h-full min-h-0 flex-col overflow-hidden"
+    >
       <div className="shrink-0">
         <SideToolbar
           onExpandAll={handleExpandAll}
@@ -112,6 +161,7 @@ export function DBTree({ panelActive = true }: { panelActive?: boolean }) {
       </div>
       <div className="shrink-0 bg-background/40">
         <SearchInput
+          ref={searchInputRef}
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);
@@ -121,6 +171,25 @@ export function DBTree({ panelActive = true }: { panelActive?: boolean }) {
               commitSearch(search);
             }
           }}
+          endAdornment={
+            <button
+              type="button"
+              onClick={() => setSidebarSearchCaseSensitive(!caseSensitive)}
+              aria-pressed={caseSensitive}
+              title={
+                caseSensitive
+                  ? t`Match case: On`
+                  : t`Match case: Off`
+              }
+              className={cn(
+                'flex size-6 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground',
+                caseSensitive &&
+                  'bg-primary/15 text-primary hover:bg-primary/20 hover:text-primary',
+              )}
+            >
+              <CaseSensitive className="size-4" />
+            </button>
+          }
           history={{
             terms: history,
             ariaLabel: t`Recent searches`,
@@ -136,6 +205,7 @@ export function DBTree({ panelActive = true }: { panelActive?: boolean }) {
         <TreeView
           dbList={dbList}
           search={search}
+          caseSensitive={caseSensitive}
           ref={treeRef}
           revealActive={panelActive}
           onPrepareReveal={prepareReveal}

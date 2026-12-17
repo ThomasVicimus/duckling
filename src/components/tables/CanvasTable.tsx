@@ -13,7 +13,16 @@ import { IVTablePlugin } from '@visactor/vtable/es/plugins';
 import { toast } from 'sonner';
 
 import type { ComponentProps } from 'react';
-import { CSSProperties, memo, useMemo, useRef, useState } from 'react';
+import {
+  CSSProperties,
+  memo,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+
+import type { TableGridHandle } from './gridHandle';
 
 import { SelectedCellType } from '@/components/views/TableView';
 import { useTheme } from '@/hooks/theme-provider';
@@ -93,6 +102,8 @@ export interface TableProps<T = unknown> {
   columnHiding?: boolean;
   /** Dialect used when a cell is copied as a WHERE clause. */
   dialect?: string;
+  /** Imperative grid handle for keyboard navigation, focus, and column menus. */
+  gridHandleRef?: React.Ref<TableGridHandle>;
 }
 
 function useTableTheme() {
@@ -385,8 +396,11 @@ function CanvasTable_({
   onOrderByColumn,
   onDrillDown,
   dialect = 'generic',
+  gridHandleRef,
 }: TableProps) {
   const tableRef = useRef<ListTableAPI>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const lastCellRef = useRef<{ col: number; row: number }>({ col: 1, row: 1 });
 
   const [leftPinnedCols, setLeftPinnedCols] = useState<string[]>([]);
   const [rightPinnedCols, setRightPinnedCols] = useState<string[]>([]);
@@ -734,22 +748,158 @@ function CanvasTable_({
     cross,
   ]);
 
+  const emitSelectedCell = (table: ListTableAPI, col: number, row: number) => {
+    lastCellRef.current = { col, row };
+    const value = table.getCellRawValue(col, row);
+    const record = table.getRecordByCell?.(col, row) as
+      | Record<string, unknown>
+      | undefined;
+    const rawField = transpose
+      ? String(table.getCellValue(0, row) ?? '')
+      : bodyColumnField(table, col, Math.max(row, 1)) ||
+        String(table.getCellValue(col, 0) ?? '');
+    const cleanField = rawField.replace(/\s*[↑↓]\s*$/, '').trim();
+    const field =
+      cleanField && cleanField !== '__index__' ? cleanField : undefined;
+    onSelectedCell?.({ col, row, field, value, record });
+  };
+
+  useImperativeHandle(
+    gridHandleRef,
+    () => ({
+      focusGrid: () => {
+        const table = tableRef.current;
+        const container = containerRef.current;
+        if (!table || !container) return false;
+        const canvas = container.querySelector('canvas');
+        if (canvas instanceof HTMLElement) {
+          if (canvas.tabIndex < 0) canvas.tabIndex = 0;
+          canvas.focus();
+        } else {
+          container.focus();
+        }
+        const colCount = table.colCount ?? 0;
+        const rowCount = table.rowCount ?? 0;
+        if (colCount <= 1 || rowCount <= 1) return true;
+        const col = Math.max(1, Math.min(colCount - 1, lastCellRef.current.col));
+        const row = Math.max(1, Math.min(rowCount - 1, lastCellRef.current.row));
+        table.selectCell(col, row);
+        emitSelectedCell(table, col, row);
+        return true;
+      },
+      isGridFocused: () => {
+        const active = document.activeElement;
+        return !!(active && containerRef.current?.contains(active));
+      },
+      scrollToColumn: (columnName: string) => {
+        const table = tableRef.current;
+        const container = containerRef.current;
+        if (!table || !container) return false;
+        const visibleCols = __columns.filter((c) => !c.hide);
+        const idx = visibleCols.findIndex((c) => c.field === columnName);
+        if (idx < 0) return false;
+        const targetCol = transpose ? lastCellRef.current.col : idx + 1;
+        const targetRow = transpose
+          ? idx
+          : Math.max(1, Math.min((table.rowCount ?? 2) - 1, lastCellRef.current.row));
+        table.scrollToCell({ col: targetCol, row: targetRow });
+        table.selectCell(targetCol, targetRow);
+        const canvas = container.querySelector('canvas');
+        if (canvas instanceof HTMLElement) {
+          if (canvas.tabIndex < 0) canvas.tabIndex = 0;
+          canvas.focus();
+        } else {
+          container.focus();
+        }
+        emitSelectedCell(table, targetCol, targetRow);
+        return true;
+      },
+      moveRows: (delta: number) => {
+        const table = tableRef.current;
+        if (!table) return false;
+        const rowCount = table.rowCount ?? 0;
+        const colCount = table.colCount ?? 0;
+        if (rowCount <= 1 || colCount <= 1) return false;
+        const col = Math.max(1, Math.min(colCount - 1, lastCellRef.current.col));
+        const nextRow = Math.max(
+          1,
+          Math.min(rowCount - 1, lastCellRef.current.row + delta),
+        );
+        table.selectCell(col, nextRow);
+        table.scrollToCell({ col, row: nextRow });
+        emitSelectedCell(table, col, nextRow);
+        return true;
+      },
+      getSelectedColumnAnchor: () => {
+        const table = tableRef.current;
+        const container = containerRef.current;
+        if (!table || !container) return null;
+        const colCount = table.colCount ?? 0;
+        if (colCount <= 1) return null;
+        const col = Math.max(1, Math.min(colCount - 1, lastCellRef.current.col));
+        const row = lastCellRef.current.row;
+        const rawField = transpose
+          ? String(table.getCellValue(0, row) ?? '')
+          : bodyColumnField(table, col, Math.max(row, 1)) ||
+            String(table.getCellValue(col, 0) ?? '');
+        const columnName = rawField.replace(/\s*[↑↓]\s*$/, '').trim();
+        if (!columnName || columnName === '__index__') return null;
+        const containerRect = container.getBoundingClientRect();
+        const rel = table.getCellRelativeRect?.(col, transpose ? row : 0);
+        const rect = rel
+          ? {
+              left: containerRect.left + rel.left,
+              top: containerRect.top + rel.top,
+              width: rel.width,
+              height: rel.height,
+            }
+          : {
+              left: containerRect.left + 48,
+              top: containerRect.top,
+              width: 120,
+              height: 28,
+            };
+        return { columnName, rect };
+      },
+      pinColumnLeft: (columnName: string) => {
+        setLeftPinnedCols((v) => uniqueArray([...v, columnName]));
+        setRightPinnedCols((v) => v.filter((key) => key !== columnName));
+      },
+      pinColumnRight: (columnName: string) => {
+        setRightPinnedCols((v) => uniqueArray([columnName, ...v]));
+        setLeftPinnedCols((v) => v.filter((key) => key !== columnName));
+      },
+      clearPinnedColumns: () => {
+        setLeftPinnedCols([]);
+        setRightPinnedCols([]);
+      },
+    }),
+    [__columns, transpose],
+  );
+
   return (
-    <div className="h-full w-full min-h-0 min-w-0 overflow-hidden select-text" style={style}>
+    <div
+      ref={containerRef}
+      tabIndex={-1}
+      className="h-full w-full min-h-0 min-w-0 overflow-hidden select-text outline-none"
+      style={style}
+    >
       <ListTable
         ref={tableRef}
         style={{ width: '100%', height: '100%' }}
         option={option}
         keepColumnWidthChange={true}
         onContextMenuCell={() => {}}
+        onSelectedCell={({ col, row }) => {
+          const table = tableRef.current;
+          if (table && col >= 0 && row >= 0) {
+            emitSelectedCell(table, col, row);
+          }
+        }}
         onMouseDownCell={({ col, row }) => {
           const table = tableRef.current;
           if (table) {
-            const value = table.getCellRawValue(col, row);
-            const record = table.getRecordByCell?.(col, row) as
-              | Record<string, unknown>
-              | undefined;
-            onSelectedCell?.({ col, row, value, record });
+            emitSelectedCell(table, col, row);
           }
         }}
         onMouseEnterCell={handleMouseEnterCell}
@@ -795,6 +945,8 @@ export type SimpleTableProps = {
   filterField?: string;
   /** Dialect used when a cell is copied as a WHERE clause. */
   dialect?: string;
+  /** Imperative grid handle for keyboard navigation, focus, and column menus. */
+  gridHandleRef?: React.Ref<TableGridHandle>;
 };
 
 function bodyColumnField(

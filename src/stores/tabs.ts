@@ -221,7 +221,11 @@ interface TabsState {
   currentId?: string | null;
   layout: PaneNode;
   focusedPaneId: PaneId;
+  /** Recently closed tabs (in-memory stack for reopenClosed). */
+  closedTabs: TabContextType[];
 }
+
+const MAX_CLOSED_TABS = 20;
 
 type TabsAction = {
   append: (tab: TabContextType) => void;
@@ -230,6 +234,8 @@ type TabsAction = {
   patch: (id: string, partial: Partial<TabContextType>) => void;
   remove: (key: string, force?: boolean) => void;
   removeOther: (key: string) => void;
+  reopenClosed: () => void;
+  activateRelative: (delta: 1 | -1) => void;
   active: (idx: string) => void;
   focusPane: (paneId: PaneId) => void;
   split: (tabId: string, direction: SplitDirection) => void;
@@ -278,6 +284,7 @@ export const useTabsStore = create<TabsState & TabsAction>()(
       currentId: null,
       layout: defaultLeaf,
       focusedPaneId: defaultLeaf.id,
+      closedTabs: [],
       append: (tab: TabContextType) =>
         set((state) => {
           if (state.ids.includes(tab.id)) {
@@ -368,6 +375,7 @@ export const useTabsStore = create<TabsState & TabsAction>()(
       remove: (key, force) => {
         let clearSession = false;
         set((state) => {
+          const closingTab = state.tabs[key];
           const { layout } = removeTabFromLayout(state.layout, key);
 
           const nextTabs = shake(state.tabs, (a) => {
@@ -376,10 +384,18 @@ export const useTabsStore = create<TabsState & TabsAction>()(
 
           clearSession = !(key in nextTabs);
 
+          const nextClosed = closingTab
+            ? [
+                ...state.closedTabs.filter((t) => t.id !== closingTab.id),
+                closingTab,
+              ].slice(-MAX_CLOSED_TABS)
+            : state.closedTabs;
+
           // Soft-closed editors stay in tabs map but leave layout (ids).
           const focus = resolveFocusedPaneId(layout, state.focusedPaneId);
           return {
             tabs: nextTabs,
+            closedTabs: nextClosed,
             ...withDerivedIds(layout, focus),
           };
         });
@@ -389,6 +405,54 @@ export const useTabsStore = create<TabsState & TabsAction>()(
           useEditorViewStateStore.getState().clear(key);
         }
       },
+      reopenClosed: () =>
+        set((state) => {
+          const stack = [...state.closedTabs];
+          let tab: TabContextType | undefined;
+          while (stack.length > 0) {
+            const candidate = stack.pop();
+            if (candidate && !state.ids.includes(candidate.id)) {
+              tab = candidate;
+              break;
+            }
+          }
+          if (!tab) {
+            return stack.length === state.closedTabs.length
+              ? state
+              : { closedTabs: stack };
+          }
+          const focus = resolveFocusedPaneId(state.layout, state.focusedPaneId);
+          const layout = updateLeaf(state.layout, focus, (leaf) =>
+            addTabToLeaf(leaf, tab.id, true),
+          );
+          return {
+            tabs: { ...state.tabs, [tab.id]: tab },
+            closedTabs: stack,
+            ...withDerivedIds(layout, focus),
+          };
+        }),
+      activateRelative: (delta) =>
+        set((state) => {
+          const focus = resolveFocusedPaneId(state.layout, state.focusedPaneId);
+          const leaf = findLeaf(state.layout, focus);
+          if (!leaf || leaf.tabIds.length <= 1) {
+            return state;
+          }
+          const curIdx = leaf.activeId
+            ? leaf.tabIds.indexOf(leaf.activeId)
+            : 0;
+          const baseIdx = curIdx >= 0 ? curIdx : 0;
+          const nextIdx =
+            (baseIdx + delta + leaf.tabIds.length) % leaf.tabIds.length;
+          const nextId = leaf.tabIds[nextIdx];
+          if (!nextId || nextId === leaf.activeId) {
+            return state;
+          }
+          const layout = updateLeaf(state.layout, leaf.id, (l) =>
+            addTabToLeaf(l, nextId, true),
+          );
+          return withDerivedIds(layout, leaf.id);
+        }),
       removeOther: (key) => {
         let clearedIds: string[] = [];
         set((state) => {
@@ -476,6 +540,13 @@ export const useTabsStore = create<TabsState & TabsAction>()(
       name: 'tabs',
       // Popout and drag-ghost windows must not replace the main layout in tabs.json.
       skipHydration: popoutTabs,
+      partialize: (state) => ({
+        ids: state.ids,
+        tabs: state.tabs,
+        currentId: state.currentId,
+        layout: state.layout,
+        focusedPaneId: state.focusedPaneId,
+      }),
       storage: createJSONStorage(() =>
         popoutTabs ? popoutTabsStorage : tabsFileStorage,
       ),

@@ -26,6 +26,9 @@ const MAC_SYMBOLS: Record<string, string> = {
   arrowdown: '↓',
   arrowleft: '←',
   arrowright: '→',
+  pageup: 'PgUp',
+  pagedown: 'PgDn',
+  contextmenu: 'Menu',
 };
 
 const WIN_LABELS: Record<string, string> = {
@@ -49,6 +52,9 @@ const WIN_LABELS: Record<string, string> = {
   arrowdown: '↓',
   arrowleft: '←',
   arrowright: '→',
+  pageup: 'PgUp',
+  pagedown: 'PgDn',
+  contextmenu: 'Menu',
 };
 
 function formatToken(token: string, mac: boolean): string {

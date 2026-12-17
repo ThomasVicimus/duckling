@@ -1,6 +1,13 @@
 import { Data as ArrowDataType } from '@apache-arrow/ts';
 import { useLingui } from '@lingui/react/macro';
-import { ArrowDownUp, ListFilter, Loader2Icon } from 'lucide-react';
+import { writeText } from '@tauri-apps/plugin-clipboard-manager';
+import {
+  ArrowDownUp,
+  CopyIcon,
+  FileTextIcon,
+  ListFilter,
+  Loader2Icon,
+} from 'lucide-react';
 import {
   memo,
   useCallback,
@@ -13,11 +20,18 @@ import { toast } from 'sonner';
 
 import { ClauseHistoryPopover } from '@/components/custom/ClauseHistoryPopover';
 import { useDialog } from '@/components/custom/use-dialog';
-import { SingleLineEditor } from '@/components/editor/SingleLineEditor';
+import {
+  type EditorRef,
+  SingleLineEditor,
+} from '@/components/editor/SingleLineEditor';
 import {
   sqlComparisonOperators,
   sqlWhereKeywords,
 } from '@/components/editor/useRegister';
+import type {
+  ColumnHeaderAnchor,
+  TableGridHandle,
+} from '@/components/tables/gridHandle';
 import {
   ResizableHandle,
   ResizablePanel,
@@ -30,15 +44,25 @@ import { buildCellPredicate, mergeWhere } from '@/lib/sql/drillDown';
 import { cn } from '@/lib/utils';
 import { SchemaType } from '@/stores/dataset';
 import { getStoredDB } from '@/stores/dbList';
+import {
+  registerTabFocus,
+  resolveTabSourcePath,
+} from '@/stores/focusBridge';
 import { usePrecision } from '@/stores/setting';
 import { useTableClauseHistoryStore } from '@/stores/tableClauseHistory';
 import { TabContextType, TableContextType, useTabsStore } from '@/stores/tabs';
 
+import {
+  ColumnHeaderMenu,
+  type ColumnHeaderMenuAction,
+} from './ColumnHeaderMenu';
 import { ColumnProfileDialog } from './ColumnProfileDialog';
 import { ComputedColumnsDialog } from './ComputedColumnsDialog';
 import { DataViewToolbar } from './DataViewToolbar';
+import { JumpToColumnDialog } from './JumpToColumnDialog';
 import { PivotDialog } from './PivotDialog';
 import { TableDataPanel } from './TableDataPanel';
+import { WhereActionDialog, type WhereActionMode } from './WhereActionDialog';
 
 export const Loading = ({ className }: { className?: string }) => {
   return (
@@ -109,12 +133,30 @@ export function TableView({ context }: { context: TabContextType }) {
   }, [context.id, currentTab, refresh]);
   const precision = usePrecision();
 
+  const { t } = useLingui();
   const profileDialog = useDialog();
   const pivotDialog = useDialog();
   const computedColumnsDialog = useDialog();
   const [resultFilter, setResultFilter] = useState('');
   const [profileColumn, setProfileColumn] = useState<string | undefined>();
   const [pivotRowField, setPivotRowField] = useState<string | undefined>();
+  const [jumpOpen, setJumpOpen] = useState(false);
+  const [pendingWherePredicate, setPendingWherePredicate] = useState<
+    string | null
+  >(null);
+  const [columnMenuAnchor, setColumnMenuAnchor] =
+    useState<ColumnHeaderAnchor | null>(null);
+
+  const gridHandleRef = useRef<TableGridHandle>(null);
+  const whereEditorRef = useRef<EditorRef>(null);
+  const selectedCellRef = useRef<SelectedCellType | null>(null);
+
+  const handleSelectedCellChange = useCallback(
+    (cell: SelectedCellType | null) => {
+      selectedCellRef.current = cell;
+    },
+    [],
+  );
 
   const columnNames = useMemo(
     () => (tableSchema ?? []).map((c) => c.name),
@@ -214,6 +256,163 @@ export function TableView({ context }: { context: TabContextType }) {
   );
 
   const tableContext = context as TableContextType;
+  const sourcePath = useMemo(() => resolveTabSourcePath(context), [context]);
+
+  const resolveActiveColumn = useCallback((): string | null => {
+    const cell = selectedCellRef.current;
+    if (cell?.field) {
+      const cleaned = cell.field.replace(/\s*[↑↓]\s*$/, '').trim();
+      if (cleaned && cleaned !== '__index__') return cleaned;
+    }
+    return gridHandleRef.current?.getSelectedColumnAnchor()?.columnName ?? null;
+  }, []);
+
+  const handleWhereActionChoose = useCallback(
+    (mode: WhereActionMode) => {
+      const predicate = pendingWherePredicate;
+      setPendingWherePredicate(null);
+      if (!predicate) return;
+      const next =
+        mode === 'replace' ? predicate : mergeWhere(sqlWhere, predicate);
+      setSQLWhere(next);
+      void refresh();
+      queueMicrotask(() => {
+        gridHandleRef.current?.focusGrid();
+      });
+    },
+    [pendingWherePredicate, refresh, setSQLWhere, sqlWhere],
+  );
+
+  const handleColumnMenuSelect = useCallback(
+    (action: ColumnHeaderMenuAction, columnName: string) => {
+      if (action === 'copy-field') {
+        void writeText(columnName).then(() => {
+          toast.success(t`Copied: ${columnName}`);
+        });
+      } else if (action === 'sort-asc') {
+        handleOrderByColumn(columnName, { desc: false });
+      } else if (action === 'sort-desc') {
+        handleOrderByColumn(columnName, { desc: true });
+      } else if (action === 'sort-clear') {
+        handleOrderByColumn(columnName, { clear: true });
+      } else if (action === 'column-profile') {
+        handleColumnProfile(columnName);
+      } else if (action === 'pivot-column') {
+        handlePivotColumn(columnName);
+      } else if (action === 'pin-left') {
+        gridHandleRef.current?.pinColumnLeft?.(columnName);
+      } else if (action === 'pin-right') {
+        gridHandleRef.current?.pinColumnRight?.(columnName);
+      } else if (action === 'pin-clear') {
+        gridHandleRef.current?.clearPinnedColumns?.();
+      } else if (action === 'hide-column') {
+        setHiddenColumns(columnName, true);
+      }
+    },
+    [
+      handleColumnProfile,
+      handleOrderByColumn,
+      handlePivotColumn,
+      setHiddenColumns,
+      t,
+    ],
+  );
+
+  useEffect(() => {
+    return registerTabFocus(context.id, {
+      focusContent: () => gridHandleRef.current?.focusGrid() ?? false,
+      isContentFocused: () => gridHandleRef.current?.isGridFocused() ?? false,
+      focusWhere: () => {
+        const editor = whereEditorRef.current?.editor();
+        if (!editor) return;
+        editor.focus();
+        const model = editor.getModel();
+        if (model) {
+          editor.setSelection(model.getFullModelRange());
+        }
+      },
+      fillWhereFromCell: () => {
+        const cell = selectedCellRef.current;
+        const col = resolveActiveColumn();
+        if (!col) return;
+        const rawVal =
+          cell?.record && col in cell.record ? cell.record[col] : cell?.value;
+        const predicate = buildCellPredicate(col, rawVal, resolveDialect());
+        if (!sqlWhere?.trim()) {
+          setSQLWhere(predicate);
+          void refresh();
+        } else {
+          setPendingWherePredicate(predicate);
+        }
+      },
+      cycleSort: () => {
+        const col = resolveActiveColumn();
+        if (!col) return;
+        if (orderBy?.name !== col) {
+          handleOrderByColumn(col, { desc: false });
+        } else if (!orderBy.desc) {
+          handleOrderByColumn(col, { desc: true });
+        } else {
+          handleOrderByColumn(col, { clear: true });
+        }
+      },
+      openColumnProfile: () => {
+        const col = resolveActiveColumn();
+        if (col) handleColumnProfile(col);
+      },
+      copyFieldName: () => {
+        const col = resolveActiveColumn();
+        if (!col) return;
+        void writeText(col).then(() => {
+          toast.success(t`Copied: ${col}`);
+        });
+      },
+      openColumnMenu: () => {
+        const anchor = gridHandleRef.current?.getSelectedColumnAnchor();
+        if (anchor) {
+          setColumnMenuAnchor(anchor);
+        }
+      },
+      openJumpToColumn: () => {
+        setJumpOpen(true);
+      },
+      prevPage: () => {
+        if (page > 1) {
+          setPagination?.({ page: page - 1 });
+        }
+      },
+      nextPage: () => {
+        if (page * perPage < total) {
+          setPagination?.({ page: page + 1 });
+        }
+      },
+      toggleValueViewer: () => {
+        setShowValue();
+      },
+      moveRows: (delta: number) => {
+        gridHandleRef.current?.moveRows(delta);
+      },
+      getSourcePath: () => sourcePath,
+    });
+  }, [
+    context.id,
+    handleColumnProfile,
+    handleOrderByColumn,
+    orderBy?.desc,
+    orderBy?.name,
+    page,
+    perPage,
+    refresh,
+    resolveActiveColumn,
+    resolveDialect,
+    setPagination,
+    setSQLWhere,
+    setShowValue,
+    sourcePath,
+    sqlWhere,
+    t,
+    total,
+  ]);
 
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
@@ -269,9 +468,54 @@ export function TableView({ context }: { context: TabContextType }) {
         onOrderByColumn={handleOrderByColumn}
         onDrillDown={handleDrillDown}
         dialect={resolveDialect()}
+        gridHandleRef={gridHandleRef}
+        onSelectedCellChange={handleSelectedCellChange}
         beforeTable={
-          <InputToolbar context={tableContext} schema={tableSchema ?? []} />
+          <>
+            {sourcePath ? <SourcePathBar path={sourcePath} /> : null}
+            <InputToolbar
+              context={tableContext}
+              schema={tableSchema ?? []}
+              whereEditorRef={whereEditorRef}
+            />
+          </>
         }
+      />
+      <JumpToColumnDialog
+        open={jumpOpen}
+        onOpenChange={setJumpOpen}
+        columns={tableSchema ?? []}
+        hiddenColumns={hiddenColumns}
+        onSelectColumn={(colName) => {
+          queueMicrotask(() => {
+            gridHandleRef.current?.scrollToColumn(colName);
+          });
+        }}
+      />
+      <WhereActionDialog
+        open={pendingWherePredicate !== null}
+        predicate={pendingWherePredicate ?? ''}
+        onChoose={handleWhereActionChoose}
+        onCancel={() => {
+          setPendingWherePredicate(null);
+          queueMicrotask(() => {
+            gridHandleRef.current?.focusGrid();
+          });
+        }}
+      />
+      <ColumnHeaderMenu
+        anchor={columnMenuAnchor}
+        canSort={true}
+        canProfile={true}
+        canPivot={true}
+        canPin={true}
+        onSelect={handleColumnMenuSelect}
+        onClose={() => {
+          setColumnMenuAnchor(null);
+          queueMicrotask(() => {
+            gridHandleRef.current?.focusGrid();
+          });
+        }}
       />
       <ColumnProfileDialog
         {...profileDialog.props}
@@ -303,14 +547,42 @@ export function TableView({ context }: { context: TabContextType }) {
   );
 }
 
+const SourcePathBar = memo(function SourcePathBar({ path }: { path: string }) {
+  const { t } = useLingui();
+  const handleCopy = () => {
+    void writeText(path).then(() => {
+      toast.success(t`Copied path`);
+    });
+  };
+  return (
+    <div
+      className="flex h-6 min-h-6 w-full shrink-0 items-center gap-1.5 border-b bg-background/25 px-2 font-mono text-[11px] text-muted-foreground"
+      title={path}
+    >
+      <FileTextIcon className="size-3 shrink-0 opacity-70" />
+      <span className="min-w-0 flex-1 truncate select-all">{path}</span>
+      <button
+        type="button"
+        onClick={handleCopy}
+        title={t`Copy path`}
+        className="flex size-4 shrink-0 items-center justify-center rounded hover:bg-accent hover:text-foreground"
+      >
+        <CopyIcon className="size-3" />
+      </button>
+    </div>
+  );
+});
+
 const TMP_TABLE_NAME = '__tmp__';
 
 export const InputToolbar = memo(function InputToolbar({
   context: _context,
   schema,
+  whereEditorRef,
 }: {
   context: TableContextType;
   schema: SchemaType[];
+  whereEditorRef?: React.Ref<EditorRef>;
 }) {
   const setSQLWhere = usePageStore((s) => s.setSQLWhere);
   const setSQLOrderBy = usePageStore((s) => s.setSQLOrderBy);
@@ -426,6 +698,7 @@ export const InputToolbar = memo(function InputToolbar({
           </div>
           <div className="min-w-0 flex-1 overflow-hidden">
             <SingleLineEditor
+              ref={whereEditorRef}
               className="text-sm"
               initialValue={sqlWhere}
               onChange={setSQLWhere}

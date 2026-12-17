@@ -192,6 +192,8 @@ function Profile() {
       precision: data.precision,
       default_per_page: resolveDefaultPerPage(data.default_per_page),
       default_beautify: data.default_beautify ?? true,
+      sidebar_search_case_sensitive:
+        data.sidebar_search_case_sensitive ?? false,
       session_idle_ttl_minutes,
     }));
     void setSessionIdleTtl(sessionIdleTtlMinutesToSecs(session_idle_ttl_minutes)).catch(
@@ -431,6 +433,34 @@ function Profile() {
                 <FormControl>
                   <Switch
                     checked={field.value ?? defaultSettings.default_beautify}
+                    onCheckedChange={field.onChange}
+                  />
+                </FormControl>
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="sidebar_search_case_sensitive"
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-center justify-between gap-4 rounded-lg border p-3">
+                <div className="space-y-0.5">
+                  <FormLabel>
+                    <Trans>Case-sensitive sidebar search</Trans>
+                  </FormLabel>
+                  <FormDescription>
+                    <Trans>
+                      Require exact upper/lower case matching in the left
+                      database explorer search bar.
+                    </Trans>
+                  </FormDescription>
+                </div>
+                <FormControl>
+                  <Switch
+                    checked={
+                      field.value ??
+                      defaultSettings.sidebar_search_case_sensitive
+                    }
                     onCheckedChange={field.onChange}
                   />
                 </FormControl>
