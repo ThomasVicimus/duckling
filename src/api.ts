@@ -687,6 +687,10 @@ export async function listSshConfigHosts(): Promise<SshConfigHost[]> {
   return invoke<SshConfigHost[]>('list_ssh_config_hosts');
 }
 
+export async function isExistingDir(path: string): Promise<boolean> {
+  return invoke('is_existing_dir', { path });
+}
+
 export async function listSqlDir(path: string): Promise<TreeNode> {
   return invoke<TreeNode>('list_sql_dir', { path });
 }

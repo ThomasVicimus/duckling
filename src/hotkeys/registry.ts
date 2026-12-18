@@ -31,13 +31,16 @@ export type HotkeyId =
   | 'connection.rename'
   | 'connection.properties'
   | 'connection.editor'
+  | 'connection.create'
   | 'tree.refresh'
   | 'tree.delete'
   | 'table.copy'
   | 'table.jumpToColumn'
   | 'table.focusWhere'
   | 'table.fillWhereFromCell'
+  | 'table.clearWhere'
   | 'table.sortColumn'
+  | 'table.clearSort'
   | 'table.columnProfile'
   | 'table.copyFieldName'
   | 'table.columnMenu'
@@ -198,6 +201,13 @@ export const HOTKEYS: Record<HotkeyId, HotkeyDef> = {
     category: 'tree',
     scope: 'tree',
   },
+  'connection.create': {
+    id: 'connection.create',
+    hotkey: 'Mod+Shift+N',
+    label: msg`Add data folder`,
+    category: 'tree',
+    scope: 'global',
+  },
   'tree.refresh': {
     id: 'tree.refresh',
     hotkey: 'F5',
@@ -241,10 +251,24 @@ export const HOTKEYS: Record<HotkeyId, HotkeyDef> = {
     category: 'table',
     scope: 'table',
   },
+  'table.clearWhere': {
+    id: 'table.clearWhere',
+    hotkey: 'Alt+Shift+F',
+    label: msg`Clear WHERE filter`,
+    category: 'table',
+    scope: 'table',
+  },
   'table.sortColumn': {
     id: 'table.sortColumn',
     hotkey: 'Alt+O',
     label: msg`Sort by selected column`,
+    category: 'table',
+    scope: 'table',
+  },
+  'table.clearSort': {
+    id: 'table.clearSort',
+    hotkey: 'Alt+Shift+O',
+    label: msg`Clear sort`,
     category: 'table',
     scope: 'table',
   },

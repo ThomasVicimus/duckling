@@ -34,3 +34,6 @@ doc_build
 src/locales/**/*.mjs
 src/locales/**/*.js
 plan.md
+
+# Local downloaded CI artifacts
+duckling-windows-*/

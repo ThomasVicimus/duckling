@@ -1,5 +1,7 @@
 import type { TabContextType } from '@/stores/tabs';
 
+export type PrincipalFocusZone = 'sidebar' | 'table';
+
 export type SidebarFocusHandlers = {
   focusTree: () => void;
   focusSearch: () => void;
@@ -11,6 +13,8 @@ export type TabFocusHandlers = {
   isContentFocused?: () => boolean;
   focusWhere?: () => void;
   fillWhereFromCell?: () => void;
+  clearWhere?: () => void;
+  clearSort?: () => void;
   cycleSort?: () => void;
   openColumnProfile?: () => void;
   copyFieldName?: () => void;
@@ -25,6 +29,37 @@ export type TabFocusHandlers = {
 
 let sidebarHandlers: SidebarFocusHandlers | null = null;
 const tabHandlers = new Map<string, TabFocusHandlers>();
+let lastPrincipalZone: PrincipalFocusZone = 'table';
+
+export function setLastPrincipalZone(zone: PrincipalFocusZone) {
+  lastPrincipalZone = zone;
+}
+
+export function getLastPrincipalZone(): PrincipalFocusZone {
+  return lastPrincipalZone;
+}
+
+export function restorePrincipalFocus(
+  currentTabId?: string | null,
+  preferredZone?: PrincipalFocusZone,
+): boolean {
+  const zone = preferredZone ?? lastPrincipalZone;
+  if (zone === 'sidebar') {
+    if (sidebarHandlers) {
+      sidebarHandlers.focusTree();
+      return true;
+    }
+  }
+  const tab = getTabFocus(currentTabId);
+  if (tab?.focusContent()) {
+    return true;
+  }
+  if (sidebarHandlers) {
+    sidebarHandlers.focusTree();
+    return true;
+  }
+  return false;
+}
 
 export function registerSidebarFocus(handlers: SidebarFocusHandlers): () => void {
   sidebarHandlers = handlers;

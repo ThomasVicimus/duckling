@@ -125,6 +125,8 @@ msgstr "添加列"
 msgid "Add data"
 msgstr "添加数据"
 
+#: src/hotkeys/HotkeysRoot.tsx:538
+#: src/hotkeys/registry.ts:207
 #: src/pages/sidebar/SideToolbar.tsx:130
 msgid "Add data folder"
 msgstr "添加数据文件夹"
@@ -137,8 +139,12 @@ msgstr "添加字段…"
 msgid "Add SQL select items with an alias, for example <0>a + 1 AS a1</0>. Filtering follows your database’s SQL rules: aliases are often unavailable in WHERE (use the full expression); ORDER BY may accept aliases depending on the dialect."
 msgstr "添加带别名的 SQL 选择项，例如 <0>a + 1 AS a1</0>。过滤遵循所连数据库的 SQL 规则：`SELECT` 别名在多数方言中不能用于 WHERE（请写完整表达式）；ORDER BY 是否可用别名视数据库而定。"
 
-#: src/components/tables/CanvasTable.tsx:134
-#: src/components/tables/TanStackDataTable.tsx:920
+#: src/hotkeys/HotkeysRoot.tsx:305
+msgid "Added data folder"
+msgstr "已添加数据文件夹"
+
+#: src/components/tables/CanvasTable.tsx:135
+#: src/components/tables/TanStackDataTable.tsx:923
 msgid "Advanced copy"
 msgstr "高级复制"
 
@@ -169,6 +175,11 @@ msgstr "应用到 WHERE"
 #: src/pages/sidebar/context-menu/TableContextMenu.tsx:329
 msgid "Are you absolutely sure?"
 msgstr "确定要继续吗？"
+
+#. placeholder {0}: db.displayName
+#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:206
+msgid "Are you sure you want to delete connection “{0}”?"
+msgstr "确定要删除连接“{0}”吗？"
 
 #: src/pages/settings/AppSetting.tsx:1576
 msgid "Automatic updates"
@@ -247,7 +258,7 @@ msgstr "通过 Tauri 调用外部 <0>sqlfmt</0> 可执行文件。"
 msgid "Cancel"
 msgstr "取消"
 
-#: src/components/custom/TreeView.tsx:356
+#: src/components/custom/TreeView.tsx:378
 msgid "Cannot find this tab in the database explorer"
 msgstr "在数据库资源管理器中找不到该标签页"
 
@@ -322,6 +333,10 @@ msgstr "国内镜像"
 msgid "Choose a preset. Each preset includes light and dark variants that follow the app mode. Customize individual colors below."
 msgstr "选择一套预设主题。每套预设均包含浅色与深色变体，会跟随应用明暗模式；也可在下方自定义各颜色。"
 
+#: src/hotkeys/HotkeysRoot.tsx:558
+msgid "Choose another…"
+msgstr "选择其他文件夹…"
+
 #: src/components/custom/ClauseHistoryPopover.tsx:71
 msgid "Clear"
 msgstr "清空"
@@ -343,8 +358,8 @@ msgstr "清除筛选"
 msgid "Clear log"
 msgstr "清空日志"
 
-#: src/components/tables/CanvasTable.tsx:128
-#: src/components/tables/TanStackDataTable.tsx:903
+#: src/components/tables/CanvasTable.tsx:129
+#: src/components/tables/TanStackDataTable.tsx:906
 msgid "Clear pinned"
 msgstr "取消固定"
 
@@ -352,11 +367,16 @@ msgstr "取消固定"
 msgid "Clear search"
 msgstr "清除搜索"
 
-#: src/components/tables/CanvasTable.tsx:552
-#: src/components/tables/TanStackDataTable.tsx:868
+#: src/components/tables/CanvasTable.tsx:553
+#: src/components/tables/TanStackDataTable.tsx:871
 #: src/components/views/ColumnHeaderMenu.tsx:82
+#: src/hotkeys/registry.ts:271
 msgid "Clear sort"
 msgstr "清除排序"
+
+#: src/hotkeys/registry.ts:257
+msgid "Clear WHERE filter"
+msgstr "清除 WHERE 过滤"
 
 #: src/pages/settings/HotkeysForm.tsx:72
 msgid "Click a shortcut to record a new combination. Built-in editor and table shortcuts cannot be remapped here."
@@ -384,7 +404,7 @@ msgstr "空闲多少分钟后关闭数据库会话（连接池、SSH 隧道）�
 msgid "Close Other"
 msgstr "关闭其他"
 
-#: src/hotkeys/registry.ts:155
+#: src/hotkeys/registry.ts:158
 msgid "Close tab"
 msgstr "关闭标签页"
 
@@ -409,14 +429,14 @@ msgstr "全部折叠"
 msgid "Color theme"
 msgstr "配色主题"
 
-#: src/components/tables/CanvasTable.tsx:130
-#: src/components/tables/TanStackDataTable.tsx:875
+#: src/components/tables/CanvasTable.tsx:131
+#: src/components/tables/TanStackDataTable.tsx:878
 #: src/components/views/ColumnHeaderMenu.tsx:92
 #: src/components/views/ColumnProfileDialog.tsx:351
 msgid "Column profile"
 msgstr "列画像"
 
-#: src/hotkeys/registry.ts:254
+#: src/hotkeys/registry.ts:278
 msgid "Column profile for selected column"
 msgstr "查看选中列的列分布"
 
@@ -475,7 +495,7 @@ msgstr "连接失败"
 msgid "Connection not found"
 msgstr "未找到连接"
 
-#: src/hotkeys/registry.ts:190
+#: src/hotkeys/registry.ts:193
 msgid "Connection properties"
 msgstr "连接属性"
 
@@ -488,54 +508,54 @@ msgstr "连接成功"
 msgid "Connections"
 msgstr "连接"
 
-#: src/components/tables/CanvasTable.tsx:148
-#: src/components/tables/TanStackDataTable.tsx:539
+#: src/components/tables/CanvasTable.tsx:149
+#: src/components/tables/TanStackDataTable.tsx:542
 msgid "Copied"
 msgstr "已复制"
 
-#: src/components/views/TableView.tsx:554
-#: src/hotkeys/HotkeysRoot.tsx:160
+#: src/components/views/TableView.tsx:610
+#: src/hotkeys/HotkeysRoot.tsx:229
 msgid "Copied path"
 msgstr "已复制路径"
 
-#: src/components/views/TableView.tsx:367
+#: src/components/views/TableView.tsx:413
 msgid "Copied: {col}"
 msgstr "已复制：{col}"
 
-#: src/components/views/TableView.tsx:290
+#: src/components/views/TableView.tsx:320
 msgid "Copied: {columnName}"
 msgstr "已复制：{columnName}"
 
-#: src/hotkeys/HotkeysRoot.tsx:169
+#: src/hotkeys/HotkeysRoot.tsx:238
 msgid "Copied: {filename}"
 msgstr "已复制：{filename}"
 
 #: src/components/PageTabs.tsx:199
-#: src/components/tables/CanvasTable.tsx:133
-#: src/components/tables/TanStackDataTable.tsx:917
+#: src/components/tables/CanvasTable.tsx:134
+#: src/components/tables/TanStackDataTable.tsx:920
 #: src/pages/sidebar/context-menu/HistoryContextMenu.tsx:98
 #: src/pages/sidebar/context-menu/SchemaContextMenu.tsx:55
 #: src/pages/sidebar/context-menu/TableContextMenu.tsx:309
 msgid "Copy"
 msgstr "复制"
 
-#: src/components/tables/CanvasTable.tsx:142
-#: src/components/tables/TanStackDataTable.tsx:923
+#: src/components/tables/CanvasTable.tsx:143
+#: src/components/tables/TanStackDataTable.tsx:926
 msgid "Copy as CSV"
 msgstr "复制为 CSV"
 
-#: src/components/tables/CanvasTable.tsx:143
-#: src/components/tables/TanStackDataTable.tsx:926
+#: src/components/tables/CanvasTable.tsx:144
+#: src/components/tables/TanStackDataTable.tsx:929
 msgid "Copy as CSV with header"
 msgstr "复制为带表头 CSV"
 
-#: src/components/tables/CanvasTable.tsx:146
-#: src/components/tables/TanStackDataTable.tsx:935
+#: src/components/tables/CanvasTable.tsx:147
+#: src/components/tables/TanStackDataTable.tsx:938
 msgid "Copy as HTML table"
 msgstr "复制为 HTML 表格"
 
-#: src/components/tables/CanvasTable.tsx:147
-#: src/components/tables/TanStackDataTable.tsx:938
+#: src/components/tables/CanvasTable.tsx:148
+#: src/components/tables/TanStackDataTable.tsx:941
 msgid "Copy as JSON"
 msgstr "复制为 JSON"
 
@@ -543,22 +563,22 @@ msgstr "复制为 JSON"
 msgid "Copy as Markdown"
 msgstr "复制为 Markdown"
 
-#: src/components/tables/CanvasTable.tsx:145
-#: src/components/tables/TanStackDataTable.tsx:932
+#: src/components/tables/CanvasTable.tsx:146
+#: src/components/tables/TanStackDataTable.tsx:935
 msgid "Copy as Markdown table"
 msgstr "复制为 Markdown 表格"
 
-#: src/components/tables/CanvasTable.tsx:144
-#: src/components/tables/TanStackDataTable.tsx:929
+#: src/components/tables/CanvasTable.tsx:145
+#: src/components/tables/TanStackDataTable.tsx:932
 msgid "Copy as TSV"
 msgstr "复制为 TSV"
 
-#: src/hotkeys/registry.ts:261
+#: src/hotkeys/registry.ts:285
 msgid "Copy column header name"
 msgstr "复制列名"
 
-#: src/components/tables/CanvasTable.tsx:149
-#: src/components/tables/TanStackDataTable.tsx:543
+#: src/components/tables/CanvasTable.tsx:150
+#: src/components/tables/TanStackDataTable.tsx:546
 msgid "Copy failed"
 msgstr "复制失败"
 
@@ -566,17 +586,17 @@ msgstr "复制失败"
 msgid "Copy field name"
 msgstr "复制列名"
 
-#: src/components/tables/CanvasTable.tsx:125
-#: src/components/tables/TanStackDataTable.tsx:850
+#: src/components/tables/CanvasTable.tsx:126
+#: src/components/tables/TanStackDataTable.tsx:853
 msgid "Copy Field Name"
 msgstr "复制字段名"
 
-#: src/hotkeys/registry.ts:110
+#: src/hotkeys/registry.ts:113
 msgid "Copy filename"
 msgstr "复制文件名"
 
-#: src/components/views/TableView.tsx:567
-#: src/hotkeys/registry.ts:103
+#: src/components/views/TableView.tsx:623
+#: src/hotkeys/registry.ts:106
 msgid "Copy path"
 msgstr "复制路径"
 
@@ -585,7 +605,7 @@ msgstr "复制路径"
 msgid "Copy pivot SQL"
 msgstr "复制透视 SQL"
 
-#: src/hotkeys/registry.ts:218
+#: src/hotkeys/registry.ts:228
 msgid "Copy selection"
 msgstr "复制选区"
 
@@ -609,6 +629,10 @@ msgstr "无法解析此视图的表"
 #: src/pages/settings/SshProfilesForm.tsx:543
 msgid "Create"
 msgstr "创建"
+
+#: src/hotkeys/HotkeysRoot.tsx:543
+msgid "Create a data folder connection from clipboard path?"
+msgstr "是否根据剪贴板路径创建数据文件夹连接？"
 
 #: src/components/views/DataViewToolbar.tsx:224
 msgid "Cross"
@@ -661,7 +685,7 @@ msgstr "数据库"
 msgid "Database Explorer"
 msgstr "数据库资源管理器"
 
-#: src/hotkeys/registry.ts:318
+#: src/hotkeys/registry.ts:342
 msgid "Database tree"
 msgstr "数据库树"
 
@@ -696,7 +720,7 @@ msgid "Default: {defaultPerPage}"
 msgstr "默认：{defaultPerPage}"
 
 #: src/components/PageTabs.tsx:256
-#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:153
+#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:181
 #: src/pages/sidebar/context-menu/HistoryContextMenu.tsx:101
 #: src/pages/sidebar/context-menu/TableContextMenu.tsx:305
 #: src/pages/sidebar/SqlCode.tsx:666
@@ -707,7 +731,8 @@ msgstr "删除"
 msgid "Delete bookmark"
 msgstr "删除书签"
 
-#: src/hotkeys/registry.ts:211
+#: src/hotkeys/registry.ts:221
+#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:201
 msgid "Delete connection"
 msgstr "删除连接"
 
@@ -798,7 +823,7 @@ msgid "e.g. Production bastion"
 msgstr "例如：生产跳板机"
 
 #: src/components/PageTabs.tsx:651
-#: src/hotkeys/registry.ts:316
+#: src/hotkeys/registry.ts:340
 #: src/pages/settings/AppSetting.tsx:100
 msgid "Editor"
 msgstr "编辑器"
@@ -851,8 +876,8 @@ msgstr "启用 SSH"
 msgid "Enable statement split by default"
 msgstr "默认启用语句分割"
 
-#: src/components/tables/CanvasTable.tsx:136
-#: src/components/tables/TanStackDataTable.tsx:952
+#: src/components/tables/CanvasTable.tsx:137
+#: src/components/tables/TanStackDataTable.tsx:955
 msgid "Equals"
 msgstr "等于"
 
@@ -895,7 +920,7 @@ msgstr "导出已取消"
 msgid "Export completed"
 msgstr "导出完成"
 
-#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:135
+#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:163
 msgid "Export Connection"
 msgstr "导出连接"
 
@@ -966,7 +991,7 @@ msgstr "读取内存日志失败"
 msgid "Failed to refresh databases"
 msgstr "刷新数据库列表失败"
 
-#: src/components/custom/TreeView.tsx:357
+#: src/components/custom/TreeView.tsx:379
 msgid "Failed to reveal this tab in the database explorer"
 msgstr "在数据库资源管理器中定位该标签页失败"
 
@@ -1000,13 +1025,13 @@ msgstr "文件路径"
 msgid "Files"
 msgstr "文件"
 
-#: src/components/tables/CanvasTable.tsx:135
-#: src/components/tables/TanStackDataTable.tsx:948
+#: src/components/tables/CanvasTable.tsx:136
+#: src/components/tables/TanStackDataTable.tsx:951
 msgid "Filter"
 msgstr "过滤器"
 
-#: src/components/tables/CanvasTable.tsx:132
-#: src/components/tables/TanStackDataTable.tsx:1010
+#: src/components/tables/CanvasTable.tsx:133
+#: src/components/tables/TanStackDataTable.tsx:1013
 msgid "Filter by this value"
 msgstr "按此值筛选"
 
@@ -1014,7 +1039,7 @@ msgstr "按此值筛选"
 msgid "Filter results…"
 msgstr "筛选结果…"
 
-#: src/hotkeys/registry.ts:240
+#: src/hotkeys/registry.ts:250
 msgid "Filter WHERE by selected cell"
 msgstr "按选中单元格填充 WHERE 过滤"
 
@@ -1027,11 +1052,11 @@ msgstr "平铺视图"
 msgid "Float precision"
 msgstr "浮点精度"
 
-#: src/hotkeys/registry.ts:75
+#: src/hotkeys/registry.ts:78
 msgid "Focus sidebar search"
 msgstr "聚焦侧边栏搜索框"
 
-#: src/hotkeys/registry.ts:233
+#: src/hotkeys/registry.ts:243
 msgid "Focus WHERE bar"
 msgstr "聚焦 WHERE 栏"
 
@@ -1064,7 +1089,7 @@ msgstr "前景色"
 msgid "Format"
 msgstr "格式"
 
-#: src/hotkeys/registry.ts:132
+#: src/hotkeys/registry.ts:135
 msgid "Format document"
 msgstr "格式化文档"
 
@@ -1077,7 +1102,7 @@ msgstr "格式化文档（{0}）"
 msgid "Format float columns using Float precision above in new results. You can still toggle this per view from the toolbar."
 msgstr "在新结果中按上方的浮点精度格式化浮点列；仍可在各视图工具栏中单独切换。"
 
-#: src/hotkeys/registry.ts:140
+#: src/hotkeys/registry.ts:143
 msgid "Format selection"
 msgstr "格式化选区"
 
@@ -1110,7 +1135,7 @@ msgstr "函数大小写"
 msgid "Fuzzy-search and jump to a column in the current table"
 msgstr "模糊搜索并跳转到当前表的指定列"
 
-#: src/hotkeys/registry.ts:315
+#: src/hotkeys/registry.ts:339
 msgid "General"
 msgstr "通用"
 
@@ -1144,8 +1169,8 @@ msgstr "上一页"
 msgid "Go to source"
 msgstr "转到源"
 
-#: src/components/tables/CanvasTable.tsx:138
-#: src/components/tables/TanStackDataTable.tsx:954
+#: src/components/tables/CanvasTable.tsx:139
+#: src/components/tables/TanStackDataTable.tsx:957
 msgid "Greater than"
 msgstr "大于"
 
@@ -1153,8 +1178,8 @@ msgstr "大于"
 msgid "Help"
 msgstr "帮助"
 
-#: src/components/tables/CanvasTable.tsx:129
-#: src/components/tables/TanStackDataTable.tsx:907
+#: src/components/tables/CanvasTable.tsx:130
+#: src/components/tables/TanStackDataTable.tsx:910
 msgid "Hidden column"
 msgstr "隐藏列"
 
@@ -1280,7 +1305,7 @@ msgid "JSON options"
 msgstr "JSON 选项"
 
 #: src/components/views/JumpToColumnDialog.tsx:64
-#: src/hotkeys/registry.ts:226
+#: src/hotkeys/registry.ts:236
 msgid "Jump to column"
 msgstr "跳转到列"
 
@@ -1294,7 +1319,7 @@ msgid "Key Passphrase"
 msgstr "密钥口令"
 
 #: src/hotkeys/HotkeysHelpDialog.tsx:44
-#: src/hotkeys/registry.ts:96
+#: src/hotkeys/registry.ts:99
 #: src/pages/settings/AppSetting.tsx:102
 #: src/pages/settings/HotkeysForm.tsx:69
 msgid "Keyboard shortcuts"
@@ -1326,8 +1351,8 @@ msgstr "留空则保留现有密码"
 msgid "Left"
 msgstr "左侧"
 
-#: src/components/tables/CanvasTable.tsx:139
-#: src/components/tables/TanStackDataTable.tsx:955
+#: src/components/tables/CanvasTable.tsx:140
+#: src/components/tables/TanStackDataTable.tsx:958
 msgid "Less than"
 msgstr "小于"
 
@@ -1335,8 +1360,8 @@ msgstr "小于"
 msgid "Light"
 msgstr "浅色"
 
-#: src/components/tables/CanvasTable.tsx:140
-#: src/components/tables/TanStackDataTable.tsx:956
+#: src/components/tables/CanvasTable.tsx:141
+#: src/components/tables/TanStackDataTable.tsx:959
 msgid "LIKE"
 msgstr "LIKE"
 
@@ -1424,11 +1449,11 @@ msgstr "主密码"
 msgid "Master password (if file is encrypted)"
 msgstr "主密码（若文件已加密）"
 
-#: src/pages/sidebar/index.tsx:182
+#: src/pages/sidebar/index.tsx:221
 msgid "Match case: Off"
 msgstr "区分大小写：关"
 
-#: src/pages/sidebar/index.tsx:181
+#: src/pages/sidebar/index.tsx:220
 msgid "Match case: On"
 msgstr "区分大小写：开"
 
@@ -1464,15 +1489,15 @@ msgstr "更多操作"
 msgid "More pages"
 msgstr "更多页"
 
-#: src/hotkeys/registry.ts:303
+#: src/hotkeys/registry.ts:327
 msgid "Move 30 rows down"
 msgstr "向下移动 30 行"
 
-#: src/hotkeys/registry.ts:296
+#: src/hotkeys/registry.ts:320
 msgid "Move 30 rows up"
 msgstr "向上移动 30 行"
 
-#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:150
+#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:178
 msgid "Move down"
 msgstr "下移"
 
@@ -1492,7 +1517,7 @@ msgstr "移到底部"
 msgid "Move to the right"
 msgstr "移到右侧"
 
-#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:143
+#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:171
 msgid "Move up"
 msgstr "上移"
 
@@ -1527,13 +1552,17 @@ msgstr "换行符"
 msgid "Newline before semicolon"
 msgstr "分号前换行"
 
-#: src/hotkeys/registry.ts:282
+#: src/hotkeys/registry.ts:306
 msgid "Next page"
 msgstr "下一页"
 
-#: src/hotkeys/registry.ts:169
+#: src/hotkeys/registry.ts:172
 msgid "Next tab"
 msgstr "下一个标签页"
+
+#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:218
+msgid "No"
+msgstr "否"
 
 #: src/pages/sidebar/dialog/ConnectionTransferDialog.tsx:68
 msgid "No connections to export"
@@ -1571,16 +1600,16 @@ msgstr "尚无透视 SQL，请先运行透视。"
 msgid "No query history yet"
 msgstr "暂无查询历史"
 
-#: src/components/views/TableView.tsx:723
+#: src/components/views/TableView.tsx:784
 msgid "No recent ORDER BY clauses"
 msgstr "暂无 ORDER BY 历史"
 
 #: src/components/views/SchemaView.tsx:150
-#: src/pages/sidebar/index.tsx:197
+#: src/pages/sidebar/index.tsx:236
 msgid "No recent searches"
 msgstr "暂无最近搜索"
 
-#: src/components/views/TableView.tsx:690
+#: src/components/views/TableView.tsx:750
 msgid "No recent WHERE clauses"
 msgstr "暂无 WHERE 历史"
 
@@ -1626,13 +1655,13 @@ msgstr "无"
 msgid "Not available"
 msgstr "不可用"
 
-#: src/components/tables/CanvasTable.tsx:137
-#: src/components/tables/TanStackDataTable.tsx:953
+#: src/components/tables/CanvasTable.tsx:138
+#: src/components/tables/TanStackDataTable.tsx:956
 msgid "Not equals"
 msgstr "不等于"
 
-#: src/components/tables/CanvasTable.tsx:141
-#: src/components/tables/TanStackDataTable.tsx:957
+#: src/components/tables/CanvasTable.tsx:142
+#: src/components/tables/TanStackDataTable.tsx:960
 msgid "NOT LIKE"
 msgstr "NOT LIKE"
 
@@ -1691,7 +1720,7 @@ msgid "Open"
 msgstr "打开"
 
 #: src/components/custom/OpenAnythingDialog.tsx:207
-#: src/hotkeys/registry.ts:89
+#: src/hotkeys/registry.ts:92
 msgid "Open anything"
 msgstr "打开任意对象"
 
@@ -1699,7 +1728,7 @@ msgstr "打开任意对象"
 msgid "Open anything ({openAnythingShortcut})"
 msgstr "打开任意对象（{openAnythingShortcut}）"
 
-#: src/hotkeys/registry.ts:268
+#: src/hotkeys/registry.ts:292
 msgid "Open column menu"
 msgstr "打开列菜单"
 
@@ -1734,7 +1763,7 @@ msgstr "在标签页中打开"
 msgid "Open Path"
 msgstr "打开路径"
 
-#: src/hotkeys/registry.ts:197
+#: src/hotkeys/registry.ts:200
 msgid "Open SQL editor"
 msgstr "打开 SQL 编辑器"
 
@@ -1742,8 +1771,8 @@ msgstr "打开 SQL 编辑器"
 msgid "Open SQL folder"
 msgstr "打开 SQL 文件夹"
 
-#: src/components/tables/CanvasTable.tsx:1010
-#: src/components/tables/TanStackDataTable.tsx:989
+#: src/components/tables/CanvasTable.tsx:1027
+#: src/components/tables/TanStackDataTable.tsx:992
 msgid "Open table"
 msgstr "打开表"
 
@@ -1800,14 +1829,14 @@ msgstr "进行中"
 msgid "Percent is relative to all matching rows ({allRowsTotal}); shown groups may sum to less than 100%."
 msgstr "占比相对于全部匹配行（{allRowsTotal}）；因仅展示部分分组，各组占比之和可能小于 100%。"
 
-#: src/components/tables/CanvasTable.tsx:126
-#: src/components/tables/TanStackDataTable.tsx:890
+#: src/components/tables/CanvasTable.tsx:127
+#: src/components/tables/TanStackDataTable.tsx:893
 #: src/components/views/ColumnHeaderMenu.tsx:111
 msgid "Pin to left"
 msgstr "固定到左侧"
 
-#: src/components/tables/CanvasTable.tsx:127
-#: src/components/tables/TanStackDataTable.tsx:898
+#: src/components/tables/CanvasTable.tsx:128
+#: src/components/tables/TanStackDataTable.tsx:901
 #: src/components/views/ColumnHeaderMenu.tsx:117
 msgid "Pin to right"
 msgstr "固定到右侧"
@@ -1824,8 +1853,8 @@ msgstr "透视"
 msgid "Pivot table"
 msgstr "透视表"
 
-#: src/components/tables/CanvasTable.tsx:131
-#: src/components/tables/TanStackDataTable.tsx:880
+#: src/components/tables/CanvasTable.tsx:132
+#: src/components/tables/TanStackDataTable.tsx:883
 msgid "Pivot with this column"
 msgstr "用此列透视"
 
@@ -1871,11 +1900,11 @@ msgstr "保持原样"
 msgid "Press keys…"
 msgstr "请按下按键…"
 
-#: src/hotkeys/registry.ts:275
+#: src/hotkeys/registry.ts:299
 msgid "Previous page"
 msgstr "上一页"
 
-#: src/hotkeys/registry.ts:176
+#: src/hotkeys/registry.ts:179
 msgid "Previous tab"
 msgstr "上一个标签页"
 
@@ -1893,7 +1922,7 @@ msgstr "主色前景"
 msgid "Private Key"
 msgstr "私钥"
 
-#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:109
+#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:137
 msgid "Properties"
 msgstr "属性"
 
@@ -1941,26 +1970,26 @@ msgstr "读取 CSV 文件参数，参见： <0>csv parameters</0>"
 msgid "Ready"
 msgstr "就绪"
 
-#: src/components/views/TableView.tsx:722
+#: src/components/views/TableView.tsx:783
 msgid "Recent ORDER BY"
 msgstr "最近 ORDER BY"
 
-#: src/components/views/TableView.tsx:721
+#: src/components/views/TableView.tsx:782
 msgid "Recent ORDER BY clauses"
 msgstr "最近 ORDER BY 记录"
 
 #: src/components/views/SchemaView.tsx:148
 #: src/components/views/SchemaView.tsx:149
-#: src/pages/sidebar/index.tsx:195
-#: src/pages/sidebar/index.tsx:196
+#: src/pages/sidebar/index.tsx:234
+#: src/pages/sidebar/index.tsx:235
 msgid "Recent searches"
 msgstr "最近搜索"
 
-#: src/components/views/TableView.tsx:689
+#: src/components/views/TableView.tsx:749
 msgid "Recent WHERE"
 msgstr "最近 WHERE"
 
-#: src/components/views/TableView.tsx:688
+#: src/components/views/TableView.tsx:748
 msgid "Recent WHERE clauses"
 msgstr "最近 WHERE 记录"
 
@@ -1977,9 +2006,9 @@ msgid "Reference: <0>Shiki TextMate Grammar & Theme Playground</0>."
 msgstr "参考：<0>Shiki TextMate Grammar & Theme Playground</0>。"
 
 #: src/components/views/DataViewToolbar.tsx:180
-#: src/hotkeys/registry.ts:204
+#: src/hotkeys/registry.ts:214
 #: src/pages/settings/DiagnosticsPanel.tsx:197
-#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:129
+#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:157
 #: src/pages/sidebar/context-menu/TableContextMenu.tsx:314
 msgid "Refresh"
 msgstr "刷新"
@@ -2011,16 +2040,16 @@ msgstr "移除度量"
 
 #: src/components/PageTabs.tsx:249
 #: src/components/PageTabs.tsx:751
-#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:123
+#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:151
 #: src/pages/sidebar/dialog/RenameDialog.tsx:42
 msgid "Rename"
 msgstr "重命名"
 
-#: src/hotkeys/registry.ts:183
+#: src/hotkeys/registry.ts:186
 msgid "Rename connection"
 msgstr "重命名连接"
 
-#: src/hotkeys/registry.ts:162
+#: src/hotkeys/registry.ts:165
 msgid "Reopen closed tab"
 msgstr "重新打开已关闭的标签页"
 
@@ -2139,11 +2168,11 @@ msgstr "在新标签页运行 CTE {runCteName}（{0}）"
 msgid "Run in new tab ({0})"
 msgstr "在新标签页运行（{0}）"
 
-#: src/hotkeys/registry.ts:117
+#: src/hotkeys/registry.ts:120
 msgid "Run SQL"
 msgstr "运行 SQL"
 
-#: src/hotkeys/registry.ts:125
+#: src/hotkeys/registry.ts:128
 msgid "Run SQL in new tab"
 msgstr "在新标签页运行 SQL"
 
@@ -2180,7 +2209,7 @@ msgstr "保存（{0}）"
 msgid "Save bastion hosts once, then reuse them when adding MySQL or Postgres connections."
 msgstr "先保存跳板机，添加 MySQL 或 Postgres 连接时可复用。"
 
-#: src/hotkeys/registry.ts:148
+#: src/hotkeys/registry.ts:151
 msgid "Save SQL file"
 msgstr "保存 SQL 文件"
 
@@ -2459,18 +2488,18 @@ msgstr "同一作用域内存在冲突的快捷键，请重新分配其中一个
 msgid "Something went wrong"
 msgstr "出错了"
 
-#: src/components/tables/CanvasTable.tsx:542
-#: src/components/tables/TanStackDataTable.tsx:858
+#: src/components/tables/CanvasTable.tsx:543
+#: src/components/tables/TanStackDataTable.tsx:861
 #: src/components/views/ColumnHeaderMenu.tsx:71
 msgid "Sort ascending"
 msgstr "升序排序"
 
-#: src/hotkeys/registry.ts:247
+#: src/hotkeys/registry.ts:264
 msgid "Sort by selected column"
 msgstr "按选中列排序"
 
-#: src/components/tables/CanvasTable.tsx:547
-#: src/components/tables/TanStackDataTable.tsx:863
+#: src/components/tables/CanvasTable.tsx:548
+#: src/components/tables/TanStackDataTable.tsx:866
 #: src/components/views/ColumnHeaderMenu.tsx:77
 msgid "Sort descending"
 msgstr "降序排序"
@@ -2505,7 +2534,7 @@ msgstr "SQL 书签"
 msgid "SQL copied"
 msgstr "SQL 已复制"
 
-#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:116
+#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:144
 msgid "SQL Editor"
 msgstr "SQL 编辑器"
 
@@ -2638,7 +2667,7 @@ msgstr "制表符宽度"
 
 #: src/components/PageTabs.tsx:653
 #: src/components/views/ColumnProfileDialog.tsx:442
-#: src/hotkeys/registry.ts:319
+#: src/hotkeys/registry.ts:343
 msgid "Table"
 msgstr "表"
 
@@ -2658,7 +2687,7 @@ msgstr "表格渲染"
 msgid "Tables"
 msgstr "表"
 
-#: src/hotkeys/registry.ts:317
+#: src/hotkeys/registry.ts:341
 #: src/pages/sidebar/aside.tsx:186
 #: src/pages/sidebar/VerticalTabs.tsx:570
 msgid "Tabs"
@@ -2707,11 +2736,11 @@ msgstr "将执行 {0} 条查询，是否继续？"
 msgid "Time"
 msgstr "时间"
 
-#: src/hotkeys/registry.ts:82
+#: src/hotkeys/registry.ts:85
 msgid "Toggle focus between sidebar and content"
 msgstr "在侧边栏与内容区之间切换焦点"
 
-#: src/hotkeys/registry.ts:68
+#: src/hotkeys/registry.ts:71
 msgid "Toggle sidebar"
 msgstr "切换侧边栏"
 
@@ -2721,7 +2750,7 @@ msgstr "切换侧边栏"
 msgid "Toggle Sidebar"
 msgstr "切换侧边栏"
 
-#: src/hotkeys/registry.ts:289
+#: src/hotkeys/registry.ts:313
 msgid "Toggle value viewer"
 msgstr "切换值查看器"
 
@@ -2914,3 +2943,11 @@ msgstr "WV"
 #: src/pages/sidebar/context-menu/TableContextMenu.tsx:344
 msgid "Yes"
 msgstr "是"
+
+#: src/hotkeys/HotkeysRoot.tsx:572
+msgid "Yes, add folder"
+msgstr "是，添加文件夹"
+
+#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:226
+msgid "Yes, delete"
+msgstr "是，删除"

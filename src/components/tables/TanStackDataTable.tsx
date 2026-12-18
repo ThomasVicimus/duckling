@@ -54,6 +54,7 @@ import {
   type CopyFormat,
 } from '@/lib/tableClipboard';
 import { buildCellWhere } from '@/lib/sql/drillDown';
+import { setLastPrincipalZone } from '@/stores/focusBridge';
 import { useTableFontFamily, useTableFontSize } from '@/stores/setting';
 import type { SchemaType } from '@/stores/dataset';
 import { cn } from '@/lib/utils';
@@ -362,6 +363,7 @@ function TanStackDataTableInner({
   const bounds = anchor && focus ? selectionBounds(anchor, focus) : null;
 
   const selectAt = (row: number, col: number, extend: boolean) => {
+    setLastPrincipalZone('table');
     setFocus({ row, col });
     setAnchor((current) => (extend && current ? current : { row, col }));
     scrollRef.current?.focus();
@@ -373,6 +375,7 @@ function TanStackDataTableInner({
       focusGrid: () => {
         const el = scrollRef.current;
         if (!el) return false;
+        setLastPrincipalZone('table');
         el.focus();
         if (!focus && rows.length > 0 && leaf.length > 1) {
           const next = { row: 1, col: 1 };

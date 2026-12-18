@@ -18,6 +18,7 @@ interface SingleLineEditorProps {
   className?: string;
   completeMeta?: CompleteMetaType;
   onEnterDown?: (value: string) => void; // 当 Enter 被按下时触发 (可选)
+  onEscapeDown?: () => void;
   onChange?: (value: string) => void; // 值变化时触发 (可选)
 
   ref?: React.Ref<EditorRef>;
@@ -105,10 +106,23 @@ export function SingleLineEditor({
           props.onChange?.(editor.getValue());
           props.onEnterDown?.(editor.getValue());
         }
-
-        // 可选: 让编辑器失去焦点
-        // editor.trigger('keyboard', 'type', { text: '' }); // 触发一个空输入可能导致失去焦点，或者直接操作 DOM
-        // editor.getDomNode()?.blur();
+      } else if (
+        e.keyCode === monaco.KeyCode.Escape &&
+        !e.shiftKey &&
+        !e.altKey &&
+        !e.ctrlKey &&
+        !e.metaKey
+      ) {
+        const suggestController = editor.getContribution<
+          editor.IEditorContribution & {
+            model: { state: number };
+          }
+        >('editor.contrib.suggestController');
+        if (!suggestController || suggestController.model.state === 0) {
+          e.preventDefault();
+          e.stopPropagation();
+          props.onEscapeDown?.();
+        }
       }
     });
   };

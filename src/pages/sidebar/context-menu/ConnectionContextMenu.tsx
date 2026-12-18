@@ -1,9 +1,11 @@
 import { Trans } from '@lingui/react/macro';
 import { useSetAtom } from 'jotai';
 import { ArrowDown, ArrowUp, Code, FileDown, RefreshCcw, Settings } from 'lucide-react';
-import React, { PropsWithChildren, useEffect, useState } from 'react';
+import React, { PropsWithChildren, useEffect, useRef, useState } from 'react';
 
+import Dialog from '@/components/custom/Dialog';
 import { ContextMenuItem } from '@/components/custom/context-menu';
+import { Button } from '@/components/custom/ui/button';
 import { useDialog } from '@/components/custom/use-dialog';
 import {
   ContextMenu,
@@ -25,6 +27,7 @@ import {
   useSelectedNodeStore,
   type NodeContextType,
 } from '@/stores/dbList';
+import { getSidebarFocus } from '@/stores/focusBridge';
 import { useTabsStore } from '@/stores/tabs';
 
 type TreeHotkeyDetail = {
@@ -50,6 +53,16 @@ export const ConnectionContextMenu = React.memo(function ConnectionContextMenu({
   const dialog = useDialog();
   const configDialog = useDialog();
   const [exportOpen, setExportOpen] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const cancelDeleteRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (deleteConfirmOpen) {
+      requestAnimationFrame(() => {
+        cancelDeleteRef.current?.focus();
+      });
+    }
+  }, [deleteConfirmOpen]);
 
   const handleEditor = () => {
     if (!db) {
@@ -66,7 +79,22 @@ export const ConnectionContextMenu = React.memo(function ConnectionContextMenu({
   };
 
   const handleRemove = () => {
+    setDeleteConfirmOpen(true);
+  };
+
+  const confirmRemove = () => {
+    setDeleteConfirmOpen(false);
     removeDB(db.id);
+    requestAnimationFrame(() => {
+      getSidebarFocus()?.focusTree();
+    });
+  };
+
+  const cancelRemove = () => {
+    setDeleteConfirmOpen(false);
+    requestAnimationFrame(() => {
+      getSidebarFocus()?.focusTree();
+    });
   };
   const handleProperties = () => {
     configDialog.trigger();
@@ -165,6 +193,41 @@ export const ConnectionContextMenu = React.memo(function ConnectionContextMenu({
         onOpenChange={setExportOpen}
         only={db}
       />
+      <Dialog
+        open={deleteConfirmOpen}
+        onOpenChange={(next) => {
+          if (!next) cancelRemove();
+        }}
+        title={<Trans>Delete connection</Trans>}
+        className="min-w-[min(380px,92vw)]"
+      >
+        <div className="flex flex-col gap-4 py-1">
+          <p className="text-sm text-muted-foreground">
+            <Trans>
+              Are you sure you want to delete connection &ldquo;{db.displayName}&rdquo;?
+            </Trans>
+          </p>
+          <div className="flex justify-end gap-2">
+            <Button
+              ref={cancelDeleteRef}
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={cancelRemove}
+            >
+              <Trans>No</Trans>
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              onClick={confirmRemove}
+            >
+              <Trans>Yes, delete</Trans>
+            </Button>
+          </div>
+        </div>
+      </Dialog>
     </>
   );
 });

@@ -12,7 +12,10 @@ import { cn } from '@/lib/utils';
 import { SideToolbar } from '@/pages/sidebar/SideToolbar';
 import { useDBListStore } from '@/stores/dbList';
 import { useDbSearchHistoryStore } from '@/stores/dbSearchHistory';
-import { registerSidebarFocus } from '@/stores/focusBridge';
+import {
+  registerSidebarFocus,
+  setLastPrincipalZone,
+} from '@/stores/focusBridge';
 import { useQuerySessionStore } from '@/stores/querySession';
 import { getEffectiveTab } from '@/stores/reveal';
 import {
@@ -76,18 +79,36 @@ export function DBTree({ panelActive = true }: { panelActive?: boolean }) {
     if (!panelActive) return;
     return registerSidebarFocus({
       focusTree: () => {
+        setLastPrincipalZone('sidebar');
         const tree = treeRef.current;
         const focused = tree?.getFocusedItem?.();
         const items = tree?.getItems?.() ?? [];
         const target = focused ?? items[0];
         if (target) {
           target.setFocused?.();
+          tree?.setSelectedItems?.([target.getId()]);
           target.scrollTo?.({ block: 'nearest' });
-          const el = target.getElement?.();
-          if (el instanceof HTMLElement) {
-            el.focus();
-            return;
+          const focusEl = () => {
+            const el = target.getElement?.();
+            if (el instanceof HTMLElement) {
+              el.focus();
+              return true;
+            }
+            const treeEl = containerRef.current?.querySelector<HTMLElement>(
+              '[role="treeitem"]',
+            );
+            if (treeEl) {
+              treeEl.focus();
+              return true;
+            }
+            return false;
+          };
+          if (!focusEl()) {
+            requestAnimationFrame(() => {
+              focusEl();
+            });
           }
+          return;
         }
         const treeEl = containerRef.current?.querySelector<HTMLElement>(
           '[role="treeitem"]',
@@ -169,6 +190,24 @@ export function DBTree({ panelActive = true }: { panelActive?: boolean }) {
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               commitSearch(search);
+            } else if (e.key === 'Escape' || e.key === 'ArrowDown') {
+              e.preventDefault();
+              e.stopPropagation();
+              (e.currentTarget as HTMLInputElement).blur();
+              const tree = treeRef.current;
+              const target = tree?.getFocusedItem?.() ?? tree?.getItems?.()?.[0];
+              if (target) {
+                target.setFocused?.();
+                tree?.setSelectedItems?.([target.getId()]);
+                const el = target.getElement?.();
+                if (el instanceof HTMLElement) {
+                  el.focus();
+                  return;
+                }
+              }
+              containerRef.current
+                ?.querySelector<HTMLElement>('[role="treeitem"]')
+                ?.focus();
             }
           }}
           endAdornment={

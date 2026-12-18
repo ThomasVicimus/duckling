@@ -32,6 +32,7 @@ import type {
   ColumnHeaderAnchor,
   TableGridHandle,
 } from '@/components/tables/gridHandle';
+import { formatCellValueForSql } from '@/components/tables/format';
 import {
   ResizableHandle,
   ResizablePanel,
@@ -115,6 +116,7 @@ export function TableView({ context }: { context: TabContextType }) {
   const setComputedColumns = usePageStore((s) => s.setComputedColumns);
   const setCross = usePageStore((s) => s.setCross);
   const setSQLWhere = usePageStore((s) => s.setSQLWhere);
+  const setSQLOrderBy = usePageStore((s) => s.setSQLOrderBy);
 
   const currentTab = useTabsStore((s) => s.currentId);
   const initialLoaded = useRef(false);
@@ -150,6 +152,26 @@ export function TableView({ context }: { context: TabContextType }) {
   const gridHandleRef = useRef<TableGridHandle>(null);
   const whereEditorRef = useRef<EditorRef>(null);
   const selectedCellRef = useRef<SelectedCellType | null>(null);
+  const pendingFocusGridRef = useRef(false);
+
+  const scheduleFocusGrid = useCallback(() => {
+    pendingFocusGridRef.current = true;
+    requestAnimationFrame(() => {
+      if (!loading) {
+        pendingFocusGridRef.current = false;
+        gridHandleRef.current?.focusGrid();
+      }
+    });
+  }, [loading]);
+
+  useEffect(() => {
+    if (!loading && pendingFocusGridRef.current) {
+      pendingFocusGridRef.current = false;
+      requestAnimationFrame(() => {
+        gridHandleRef.current?.focusGrid();
+      });
+    }
+  }, [loading]);
 
   const handleSelectedCellChange = useCallback(
     (cell: SelectedCellType | null) => {
@@ -200,13 +222,23 @@ export function TableView({ context }: { context: TabContextType }) {
     sqlWhere,
   ]);
 
+  const formatValueForColumn = useCallback(
+    (column: string, value: unknown): unknown => {
+      const colSchema = (tableSchema ?? []).find((c) => c.name === column);
+      return formatCellValueForSql(value, colSchema?.dataType, colSchema?.type);
+    },
+    [tableSchema],
+  );
+
   const handleDrillDown = useCallback(
     (column: string, value: unknown) => {
-      const predicate = buildCellPredicate(column, value, resolveDialect());
+      const formatted = formatValueForColumn(column, value);
+      const predicate = buildCellPredicate(column, formatted, resolveDialect());
       setSQLWhere(mergeWhere(sqlWhere, predicate));
+      pendingFocusGridRef.current = true;
       void refresh();
     },
-    [refresh, resolveDialect, setSQLWhere, sqlWhere],
+    [formatValueForColumn, refresh, resolveDialect, setSQLWhere, sqlWhere],
   );
 
   const handleFilterCountValue = useCallback(
@@ -275,10 +307,8 @@ export function TableView({ context }: { context: TabContextType }) {
       const next =
         mode === 'replace' ? predicate : mergeWhere(sqlWhere, predicate);
       setSQLWhere(next);
+      pendingFocusGridRef.current = true;
       void refresh();
-      queueMicrotask(() => {
-        gridHandleRef.current?.focusGrid();
-      });
     },
     [pendingWherePredicate, refresh, setSQLWhere, sqlWhere],
   );
@@ -337,13 +367,29 @@ export function TableView({ context }: { context: TabContextType }) {
         if (!col) return;
         const rawVal =
           cell?.record && col in cell.record ? cell.record[col] : cell?.value;
-        const predicate = buildCellPredicate(col, rawVal, resolveDialect());
+        const formatted = formatValueForColumn(col, rawVal);
+        const predicate = buildCellPredicate(col, formatted, resolveDialect());
         if (!sqlWhere?.trim()) {
           setSQLWhere(predicate);
+          pendingFocusGridRef.current = true;
           void refresh();
         } else {
           setPendingWherePredicate(predicate);
         }
+      },
+      clearWhere: () => {
+        setSQLWhere('');
+        pendingFocusGridRef.current = true;
+        void refresh();
+      },
+      clearSort: () => {
+        if (orderBy?.name) {
+          handleOrderByColumn(orderBy.name, { clear: true });
+        } else {
+          setSQLOrderBy('');
+          void refresh();
+        }
+        pendingFocusGridRef.current = true;
       },
       cycleSort: () => {
         const col = resolveActiveColumn();
@@ -396,6 +442,7 @@ export function TableView({ context }: { context: TabContextType }) {
     });
   }, [
     context.id,
+    formatValueForColumn,
     handleColumnProfile,
     handleOrderByColumn,
     orderBy?.desc,
@@ -406,6 +453,7 @@ export function TableView({ context }: { context: TabContextType }) {
     resolveActiveColumn,
     resolveDialect,
     setPagination,
+    setSQLOrderBy,
     setSQLWhere,
     setShowValue,
     sourcePath,
@@ -477,17 +525,25 @@ export function TableView({ context }: { context: TabContextType }) {
               context={tableContext}
               schema={tableSchema ?? []}
               whereEditorRef={whereEditorRef}
+              onRestoreGridFocus={scheduleFocusGrid}
             />
           </>
         }
       />
       <JumpToColumnDialog
         open={jumpOpen}
-        onOpenChange={setJumpOpen}
+        onOpenChange={(next) => {
+          setJumpOpen(next);
+          if (!next) {
+            requestAnimationFrame(() => {
+              gridHandleRef.current?.focusGrid();
+            });
+          }
+        }}
         columns={tableSchema ?? []}
         hiddenColumns={hiddenColumns}
         onSelectColumn={(colName) => {
-          queueMicrotask(() => {
+          requestAnimationFrame(() => {
             gridHandleRef.current?.scrollToColumn(colName);
           });
         }}
@@ -579,10 +635,12 @@ export const InputToolbar = memo(function InputToolbar({
   context: _context,
   schema,
   whereEditorRef,
+  onRestoreGridFocus,
 }: {
   context: TableContextType;
   schema: SchemaType[];
   whereEditorRef?: React.Ref<EditorRef>;
+  onRestoreGridFocus?: () => void;
 }) {
   const setSQLWhere = usePageStore((s) => s.setSQLWhere);
   const setSQLOrderBy = usePageStore((s) => s.setSQLOrderBy);
@@ -605,8 +663,9 @@ export const InputToolbar = memo(function InputToolbar({
       setSQLWhere(value);
       pushWhere(value);
       await refresh();
+      onRestoreGridFocus?.();
     },
-    [pushWhere, refresh, setSQLWhere],
+    [onRestoreGridFocus, pushWhere, refresh, setSQLWhere],
   );
 
   const handleOrderByEnter = useCallback(
@@ -614,8 +673,9 @@ export const InputToolbar = memo(function InputToolbar({
       setSQLOrderBy(value);
       pushOrderBy(value);
       await refresh();
+      onRestoreGridFocus?.();
     },
-    [pushOrderBy, refresh, setSQLOrderBy],
+    [onRestoreGridFocus, pushOrderBy, refresh, setSQLOrderBy],
   );
 
   const applyWhere = useCallback(
@@ -703,6 +763,7 @@ export const InputToolbar = memo(function InputToolbar({
               initialValue={sqlWhere}
               onChange={setSQLWhere}
               onEnterDown={handleWhereEnter}
+              onEscapeDown={onRestoreGridFocus}
               completeMeta={whereCompleteMeta}
             />
           </div>
@@ -734,6 +795,7 @@ export const InputToolbar = memo(function InputToolbar({
               initialValue={sqlOrderBy}
               onChange={setSQLOrderBy}
               onEnterDown={handleOrderByEnter}
+              onEscapeDown={onRestoreGridFocus}
               completeMeta={orderCompleteMeta}
             />
           </div>

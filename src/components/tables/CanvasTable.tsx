@@ -23,6 +23,7 @@ import {
 } from 'react';
 
 import type { TableGridHandle } from './gridHandle';
+import { setLastPrincipalZone } from '@/stores/focusBridge';
 
 import { SelectedCellType } from '@/components/views/TableView';
 import { useTheme } from '@/hooks/theme-provider';
@@ -764,6 +765,23 @@ function CanvasTable_({
     onSelectedCell?.({ col, row, field, value, record });
   };
 
+  const focusTableElement = (table: ListTableAPI, container: HTMLDivElement) => {
+    // VTable attaches its keyboard (arrow/tab/copy) listeners to `table.getElement()`.
+    const vtableEl = table.getElement?.();
+    if (vtableEl instanceof HTMLElement) {
+      if (vtableEl.tabIndex < 0) vtableEl.tabIndex = 0;
+      vtableEl.focus({ preventScroll: true });
+      return;
+    }
+    const canvas = container.querySelector('canvas');
+    if (canvas instanceof HTMLElement) {
+      if (canvas.tabIndex < 0) canvas.tabIndex = 0;
+      canvas.focus({ preventScroll: true });
+    } else {
+      container.focus({ preventScroll: true });
+    }
+  };
+
   useImperativeHandle(
     gridHandleRef,
     () => ({
@@ -771,13 +789,8 @@ function CanvasTable_({
         const table = tableRef.current;
         const container = containerRef.current;
         if (!table || !container) return false;
-        const canvas = container.querySelector('canvas');
-        if (canvas instanceof HTMLElement) {
-          if (canvas.tabIndex < 0) canvas.tabIndex = 0;
-          canvas.focus();
-        } else {
-          container.focus();
-        }
+        setLastPrincipalZone('table');
+        focusTableElement(table, container);
         const colCount = table.colCount ?? 0;
         const rowCount = table.rowCount ?? 0;
         if (colCount <= 1 || rowCount <= 1) return true;
@@ -789,7 +802,12 @@ function CanvasTable_({
       },
       isGridFocused: () => {
         const active = document.activeElement;
-        return !!(active && containerRef.current?.contains(active));
+        if (!active) return false;
+        const vtableEl = tableRef.current?.getElement?.();
+        return !!(
+          containerRef.current?.contains(active) ||
+          (vtableEl instanceof HTMLElement && vtableEl.contains(active))
+        );
       },
       scrollToColumn: (columnName: string) => {
         const table = tableRef.current;
@@ -802,21 +820,17 @@ function CanvasTable_({
         const targetRow = transpose
           ? idx
           : Math.max(1, Math.min((table.rowCount ?? 2) - 1, lastCellRef.current.row));
+        setLastPrincipalZone('table');
         table.scrollToCell({ col: targetCol, row: targetRow });
         table.selectCell(targetCol, targetRow);
-        const canvas = container.querySelector('canvas');
-        if (canvas instanceof HTMLElement) {
-          if (canvas.tabIndex < 0) canvas.tabIndex = 0;
-          canvas.focus();
-        } else {
-          container.focus();
-        }
+        focusTableElement(table, container);
         emitSelectedCell(table, targetCol, targetRow);
         return true;
       },
       moveRows: (delta: number) => {
         const table = tableRef.current;
-        if (!table) return false;
+        const container = containerRef.current;
+        if (!table || !container) return false;
         const rowCount = table.rowCount ?? 0;
         const colCount = table.colCount ?? 0;
         if (rowCount <= 1 || colCount <= 1) return false;
@@ -825,8 +839,10 @@ function CanvasTable_({
           1,
           Math.min(rowCount - 1, lastCellRef.current.row + delta),
         );
+        setLastPrincipalZone('table');
         table.selectCell(col, nextRow);
         table.scrollToCell({ col, row: nextRow });
+        focusTableElement(table, container);
         emitSelectedCell(table, col, nextRow);
         return true;
       },
@@ -899,6 +915,7 @@ function CanvasTable_({
         onMouseDownCell={({ col, row }) => {
           const table = tableRef.current;
           if (table) {
+            setLastPrincipalZone('table');
             emitSelectedCell(table, col, row);
           }
         }}

@@ -42,6 +42,7 @@ import {
   useSelectedNodeStore,
 } from '@/stores/dbList';
 import { useRevealRequestStore } from '@/stores/reveal';
+import { setLastPrincipalZone } from '@/stores/focusBridge';
 import { TableContextType, useTabsStore } from '@/stores/tabs';
 import { NodeElementType } from '@/types';
 import { Node3Type, convertTreeToMap, filterTree } from '@/utils';
@@ -109,21 +110,30 @@ const Node = ({ tree, item, style }: NodeProps) => {
 
   const isRoot = level === 0;
   return (
-    <div style={style} className="w-full h-6" ref={item.registerElement}>
+    <div style={style} className="w-full h-6">
       <ContextNode data={node?.data} isRoot={isRoot}>
         <div
           key={item.getId()}
+          ref={item.registerElement}
           onDoubleClick={(e) => {
             onClick(e);
             props.onDoubleClick?.();
             props.onSelect?.();
           }}
           onClick={() => {
+            item.setFocused();
+            tree.setSelectedItems([item.getItemMeta().itemId]);
+            setLastPrincipalZone('sidebar');
+            props.onSelect?.();
+          }}
+          onFocus={() => {
+            setLastPrincipalZone('sidebar');
             tree.setSelectedItems([item.getItemMeta().itemId]);
             props.onSelect?.();
           }}
           {...rowAttrs}
           {...props}
+          tabIndex={item.isFocused() ? 0 : -1}
           style={{ paddingLeft: `${level * 16}px` }}
           className={cn(
             'group',
@@ -135,7 +145,10 @@ const Node = ({ tree, item, style }: NodeProps) => {
             'cursor-pointer',
             'select-none',
             'text-foreground',
+            'outline-none',
             'hover:bg-accent',
+            'focus:bg-selection',
+            'focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring',
             'aria-selected:bg-selection',
             'aria-selected:hover:bg-selection',
             'h-6',
@@ -198,8 +211,9 @@ const Inner = forwardRef<
       className="h-full overflow-auto overflow-x-hidden"
     >
       <div
+        {...tree.getContainerProps('Database explorer')}
         ref={tree.registerElement}
-        className="tree w-full relative"
+        className="tree w-full relative outline-none"
         style={{ height: `${totalSize}px` }}
       >
         {virtualizer.getVirtualItems().map((virtualItem) => {
@@ -282,6 +296,14 @@ export function TreeViewInner({
     getItemName: (item) => item.getItemData()?.name,
     isItemFolder: (item) => !!item.getItemData()?.children,
     onPrimaryAction: (item) => {
+      if (item.isFolder()) {
+        if (item.isExpanded()) {
+          item.collapse();
+        } else {
+          item.expand();
+        }
+        return;
+      }
       onDoubleClickNode(item);
     },
     scrollToItem: (item) => {

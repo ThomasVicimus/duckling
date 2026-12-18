@@ -125,6 +125,8 @@ msgstr "Add column"
 msgid "Add data"
 msgstr "Add data"
 
+#: src/hotkeys/HotkeysRoot.tsx:538
+#: src/hotkeys/registry.ts:207
 #: src/pages/sidebar/SideToolbar.tsx:130
 msgid "Add data folder"
 msgstr "Add data folder"
@@ -137,8 +139,12 @@ msgstr "Add field…"
 msgid "Add SQL select items with an alias, for example <0>a + 1 AS a1</0>. Filtering follows your database’s SQL rules: aliases are often unavailable in WHERE (use the full expression); ORDER BY may accept aliases depending on the dialect."
 msgstr "Add SQL select items with an alias, for example <0>a + 1 AS a1</0>. Filtering follows your database’s SQL rules: aliases are often unavailable in WHERE (use the full expression); ORDER BY may accept aliases depending on the dialect."
 
-#: src/components/tables/CanvasTable.tsx:134
-#: src/components/tables/TanStackDataTable.tsx:920
+#: src/hotkeys/HotkeysRoot.tsx:305
+msgid "Added data folder"
+msgstr "Added data folder"
+
+#: src/components/tables/CanvasTable.tsx:135
+#: src/components/tables/TanStackDataTable.tsx:923
 msgid "Advanced copy"
 msgstr "Advanced copy"
 
@@ -169,6 +175,11 @@ msgstr "Apply filter to WHERE"
 #: src/pages/sidebar/context-menu/TableContextMenu.tsx:329
 msgid "Are you absolutely sure?"
 msgstr "Are you absolutely sure?"
+
+#. placeholder {0}: db.displayName
+#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:206
+msgid "Are you sure you want to delete connection “{0}”?"
+msgstr "Are you sure you want to delete connection “{0}”?"
 
 #: src/pages/settings/AppSetting.tsx:1576
 msgid "Automatic updates"
@@ -247,7 +258,7 @@ msgstr "Calls the external <0>sqlfmt</0> binary via Tauri."
 msgid "Cancel"
 msgstr "Cancel"
 
-#: src/components/custom/TreeView.tsx:356
+#: src/components/custom/TreeView.tsx:378
 msgid "Cannot find this tab in the database explorer"
 msgstr "Cannot find this tab in the database explorer"
 
@@ -322,6 +333,10 @@ msgstr "China Mirror"
 msgid "Choose a preset. Each preset includes light and dark variants that follow the app mode. Customize individual colors below."
 msgstr "Choose a preset. Each preset includes light and dark variants that follow the app mode. Customize individual colors below."
 
+#: src/hotkeys/HotkeysRoot.tsx:558
+msgid "Choose another…"
+msgstr "Choose another…"
+
 #: src/components/custom/ClauseHistoryPopover.tsx:71
 msgid "Clear"
 msgstr "Clear"
@@ -343,8 +358,8 @@ msgstr "Clear filter"
 msgid "Clear log"
 msgstr "Clear log"
 
-#: src/components/tables/CanvasTable.tsx:128
-#: src/components/tables/TanStackDataTable.tsx:903
+#: src/components/tables/CanvasTable.tsx:129
+#: src/components/tables/TanStackDataTable.tsx:906
 msgid "Clear pinned"
 msgstr "Clear pinned"
 
@@ -352,11 +367,16 @@ msgstr "Clear pinned"
 msgid "Clear search"
 msgstr "Clear search"
 
-#: src/components/tables/CanvasTable.tsx:552
-#: src/components/tables/TanStackDataTable.tsx:868
+#: src/components/tables/CanvasTable.tsx:553
+#: src/components/tables/TanStackDataTable.tsx:871
 #: src/components/views/ColumnHeaderMenu.tsx:82
+#: src/hotkeys/registry.ts:271
 msgid "Clear sort"
 msgstr "Clear sort"
+
+#: src/hotkeys/registry.ts:257
+msgid "Clear WHERE filter"
+msgstr "Clear WHERE filter"
 
 #: src/pages/settings/HotkeysForm.tsx:72
 msgid "Click a shortcut to record a new combination. Built-in editor and table shortcuts cannot be remapped here."
@@ -384,7 +404,7 @@ msgstr "Close idle database sessions (connection pools, SSH tunnels) after this 
 msgid "Close Other"
 msgstr "Close Other"
 
-#: src/hotkeys/registry.ts:155
+#: src/hotkeys/registry.ts:158
 msgid "Close tab"
 msgstr "Close tab"
 
@@ -409,14 +429,14 @@ msgstr "Collapse All"
 msgid "Color theme"
 msgstr "Color theme"
 
-#: src/components/tables/CanvasTable.tsx:130
-#: src/components/tables/TanStackDataTable.tsx:875
+#: src/components/tables/CanvasTable.tsx:131
+#: src/components/tables/TanStackDataTable.tsx:878
 #: src/components/views/ColumnHeaderMenu.tsx:92
 #: src/components/views/ColumnProfileDialog.tsx:351
 msgid "Column profile"
 msgstr "Column profile"
 
-#: src/hotkeys/registry.ts:254
+#: src/hotkeys/registry.ts:278
 msgid "Column profile for selected column"
 msgstr "Column profile for selected column"
 
@@ -475,7 +495,7 @@ msgstr "Connection failed"
 msgid "Connection not found"
 msgstr "Connection not found"
 
-#: src/hotkeys/registry.ts:190
+#: src/hotkeys/registry.ts:193
 msgid "Connection properties"
 msgstr "Connection properties"
 
@@ -488,54 +508,54 @@ msgstr "Connection successful"
 msgid "Connections"
 msgstr "Connections"
 
-#: src/components/tables/CanvasTable.tsx:148
-#: src/components/tables/TanStackDataTable.tsx:539
+#: src/components/tables/CanvasTable.tsx:149
+#: src/components/tables/TanStackDataTable.tsx:542
 msgid "Copied"
 msgstr "Copied"
 
-#: src/components/views/TableView.tsx:554
-#: src/hotkeys/HotkeysRoot.tsx:160
+#: src/components/views/TableView.tsx:610
+#: src/hotkeys/HotkeysRoot.tsx:229
 msgid "Copied path"
 msgstr "Copied path"
 
-#: src/components/views/TableView.tsx:367
+#: src/components/views/TableView.tsx:413
 msgid "Copied: {col}"
 msgstr "Copied: {col}"
 
-#: src/components/views/TableView.tsx:290
+#: src/components/views/TableView.tsx:320
 msgid "Copied: {columnName}"
 msgstr "Copied: {columnName}"
 
-#: src/hotkeys/HotkeysRoot.tsx:169
+#: src/hotkeys/HotkeysRoot.tsx:238
 msgid "Copied: {filename}"
 msgstr "Copied: {filename}"
 
 #: src/components/PageTabs.tsx:199
-#: src/components/tables/CanvasTable.tsx:133
-#: src/components/tables/TanStackDataTable.tsx:917
+#: src/components/tables/CanvasTable.tsx:134
+#: src/components/tables/TanStackDataTable.tsx:920
 #: src/pages/sidebar/context-menu/HistoryContextMenu.tsx:98
 #: src/pages/sidebar/context-menu/SchemaContextMenu.tsx:55
 #: src/pages/sidebar/context-menu/TableContextMenu.tsx:309
 msgid "Copy"
 msgstr "Copy"
 
-#: src/components/tables/CanvasTable.tsx:142
-#: src/components/tables/TanStackDataTable.tsx:923
+#: src/components/tables/CanvasTable.tsx:143
+#: src/components/tables/TanStackDataTable.tsx:926
 msgid "Copy as CSV"
 msgstr "Copy as CSV"
 
-#: src/components/tables/CanvasTable.tsx:143
-#: src/components/tables/TanStackDataTable.tsx:926
+#: src/components/tables/CanvasTable.tsx:144
+#: src/components/tables/TanStackDataTable.tsx:929
 msgid "Copy as CSV with header"
 msgstr "Copy as CSV with header"
 
-#: src/components/tables/CanvasTable.tsx:146
-#: src/components/tables/TanStackDataTable.tsx:935
+#: src/components/tables/CanvasTable.tsx:147
+#: src/components/tables/TanStackDataTable.tsx:938
 msgid "Copy as HTML table"
 msgstr "Copy as HTML table"
 
-#: src/components/tables/CanvasTable.tsx:147
-#: src/components/tables/TanStackDataTable.tsx:938
+#: src/components/tables/CanvasTable.tsx:148
+#: src/components/tables/TanStackDataTable.tsx:941
 msgid "Copy as JSON"
 msgstr "Copy as JSON"
 
@@ -543,22 +563,22 @@ msgstr "Copy as JSON"
 msgid "Copy as Markdown"
 msgstr "Copy as Markdown"
 
-#: src/components/tables/CanvasTable.tsx:145
-#: src/components/tables/TanStackDataTable.tsx:932
+#: src/components/tables/CanvasTable.tsx:146
+#: src/components/tables/TanStackDataTable.tsx:935
 msgid "Copy as Markdown table"
 msgstr "Copy as Markdown table"
 
-#: src/components/tables/CanvasTable.tsx:144
-#: src/components/tables/TanStackDataTable.tsx:929
+#: src/components/tables/CanvasTable.tsx:145
+#: src/components/tables/TanStackDataTable.tsx:932
 msgid "Copy as TSV"
 msgstr "Copy as TSV"
 
-#: src/hotkeys/registry.ts:261
+#: src/hotkeys/registry.ts:285
 msgid "Copy column header name"
 msgstr "Copy column header name"
 
-#: src/components/tables/CanvasTable.tsx:149
-#: src/components/tables/TanStackDataTable.tsx:543
+#: src/components/tables/CanvasTable.tsx:150
+#: src/components/tables/TanStackDataTable.tsx:546
 msgid "Copy failed"
 msgstr "Copy failed"
 
@@ -566,17 +586,17 @@ msgstr "Copy failed"
 msgid "Copy field name"
 msgstr "Copy field name"
 
-#: src/components/tables/CanvasTable.tsx:125
-#: src/components/tables/TanStackDataTable.tsx:850
+#: src/components/tables/CanvasTable.tsx:126
+#: src/components/tables/TanStackDataTable.tsx:853
 msgid "Copy Field Name"
 msgstr "Copy Field Name"
 
-#: src/hotkeys/registry.ts:110
+#: src/hotkeys/registry.ts:113
 msgid "Copy filename"
 msgstr "Copy filename"
 
-#: src/components/views/TableView.tsx:567
-#: src/hotkeys/registry.ts:103
+#: src/components/views/TableView.tsx:623
+#: src/hotkeys/registry.ts:106
 msgid "Copy path"
 msgstr "Copy path"
 
@@ -585,7 +605,7 @@ msgstr "Copy path"
 msgid "Copy pivot SQL"
 msgstr "Copy pivot SQL"
 
-#: src/hotkeys/registry.ts:218
+#: src/hotkeys/registry.ts:228
 msgid "Copy selection"
 msgstr "Copy selection"
 
@@ -609,6 +629,10 @@ msgstr "Could not resolve table for this view"
 #: src/pages/settings/SshProfilesForm.tsx:543
 msgid "Create"
 msgstr "Create"
+
+#: src/hotkeys/HotkeysRoot.tsx:543
+msgid "Create a data folder connection from clipboard path?"
+msgstr "Create a data folder connection from clipboard path?"
 
 #: src/components/views/DataViewToolbar.tsx:224
 msgid "Cross"
@@ -661,7 +685,7 @@ msgstr "Database"
 msgid "Database Explorer"
 msgstr "Database Explorer"
 
-#: src/hotkeys/registry.ts:318
+#: src/hotkeys/registry.ts:342
 msgid "Database tree"
 msgstr "Database tree"
 
@@ -696,7 +720,7 @@ msgid "Default: {defaultPerPage}"
 msgstr "Default: {defaultPerPage}"
 
 #: src/components/PageTabs.tsx:256
-#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:153
+#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:181
 #: src/pages/sidebar/context-menu/HistoryContextMenu.tsx:101
 #: src/pages/sidebar/context-menu/TableContextMenu.tsx:305
 #: src/pages/sidebar/SqlCode.tsx:666
@@ -707,7 +731,8 @@ msgstr "Delete"
 msgid "Delete bookmark"
 msgstr "Delete bookmark"
 
-#: src/hotkeys/registry.ts:211
+#: src/hotkeys/registry.ts:221
+#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:201
 msgid "Delete connection"
 msgstr "Delete connection"
 
@@ -798,7 +823,7 @@ msgid "e.g. Production bastion"
 msgstr "e.g. Production bastion"
 
 #: src/components/PageTabs.tsx:651
-#: src/hotkeys/registry.ts:316
+#: src/hotkeys/registry.ts:340
 #: src/pages/settings/AppSetting.tsx:100
 msgid "Editor"
 msgstr "Editor"
@@ -851,8 +876,8 @@ msgstr "Enable SSH"
 msgid "Enable statement split by default"
 msgstr "Enable statement split by default"
 
-#: src/components/tables/CanvasTable.tsx:136
-#: src/components/tables/TanStackDataTable.tsx:952
+#: src/components/tables/CanvasTable.tsx:137
+#: src/components/tables/TanStackDataTable.tsx:955
 msgid "Equals"
 msgstr "Equals"
 
@@ -895,7 +920,7 @@ msgstr "Export cancelled"
 msgid "Export completed"
 msgstr "Export completed"
 
-#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:135
+#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:163
 msgid "Export Connection"
 msgstr "Export Connection"
 
@@ -966,7 +991,7 @@ msgstr "Failed to read memory log"
 msgid "Failed to refresh databases"
 msgstr "Failed to refresh databases"
 
-#: src/components/custom/TreeView.tsx:357
+#: src/components/custom/TreeView.tsx:379
 msgid "Failed to reveal this tab in the database explorer"
 msgstr "Failed to reveal this tab in the database explorer"
 
@@ -1000,13 +1025,13 @@ msgstr "File path"
 msgid "Files"
 msgstr "Files"
 
-#: src/components/tables/CanvasTable.tsx:135
-#: src/components/tables/TanStackDataTable.tsx:948
+#: src/components/tables/CanvasTable.tsx:136
+#: src/components/tables/TanStackDataTable.tsx:951
 msgid "Filter"
 msgstr "Filter"
 
-#: src/components/tables/CanvasTable.tsx:132
-#: src/components/tables/TanStackDataTable.tsx:1010
+#: src/components/tables/CanvasTable.tsx:133
+#: src/components/tables/TanStackDataTable.tsx:1013
 msgid "Filter by this value"
 msgstr "Filter by this value"
 
@@ -1014,7 +1039,7 @@ msgstr "Filter by this value"
 msgid "Filter results…"
 msgstr "Filter results…"
 
-#: src/hotkeys/registry.ts:240
+#: src/hotkeys/registry.ts:250
 msgid "Filter WHERE by selected cell"
 msgstr "Filter WHERE by selected cell"
 
@@ -1027,11 +1052,11 @@ msgstr "Flat view"
 msgid "Float precision"
 msgstr "Float precision"
 
-#: src/hotkeys/registry.ts:75
+#: src/hotkeys/registry.ts:78
 msgid "Focus sidebar search"
 msgstr "Focus sidebar search"
 
-#: src/hotkeys/registry.ts:233
+#: src/hotkeys/registry.ts:243
 msgid "Focus WHERE bar"
 msgstr "Focus WHERE bar"
 
@@ -1064,7 +1089,7 @@ msgstr "Foreground"
 msgid "Format"
 msgstr "Format"
 
-#: src/hotkeys/registry.ts:132
+#: src/hotkeys/registry.ts:135
 msgid "Format document"
 msgstr "Format document"
 
@@ -1077,7 +1102,7 @@ msgstr "Format document ({0})"
 msgid "Format float columns using Float precision above in new results. You can still toggle this per view from the toolbar."
 msgstr "Format float columns using Float precision above in new results. You can still toggle this per view from the toolbar."
 
-#: src/hotkeys/registry.ts:140
+#: src/hotkeys/registry.ts:143
 msgid "Format selection"
 msgstr "Format selection"
 
@@ -1110,7 +1135,7 @@ msgstr "Function case"
 msgid "Fuzzy-search and jump to a column in the current table"
 msgstr "Fuzzy-search and jump to a column in the current table"
 
-#: src/hotkeys/registry.ts:315
+#: src/hotkeys/registry.ts:339
 msgid "General"
 msgstr "General"
 
@@ -1144,8 +1169,8 @@ msgstr "Go to previous page"
 msgid "Go to source"
 msgstr "Go to source"
 
-#: src/components/tables/CanvasTable.tsx:138
-#: src/components/tables/TanStackDataTable.tsx:954
+#: src/components/tables/CanvasTable.tsx:139
+#: src/components/tables/TanStackDataTable.tsx:957
 msgid "Greater than"
 msgstr "Greater than"
 
@@ -1153,8 +1178,8 @@ msgstr "Greater than"
 msgid "Help"
 msgstr "Help"
 
-#: src/components/tables/CanvasTable.tsx:129
-#: src/components/tables/TanStackDataTable.tsx:907
+#: src/components/tables/CanvasTable.tsx:130
+#: src/components/tables/TanStackDataTable.tsx:910
 msgid "Hidden column"
 msgstr "Hidden column"
 
@@ -1280,7 +1305,7 @@ msgid "JSON options"
 msgstr "JSON options"
 
 #: src/components/views/JumpToColumnDialog.tsx:64
-#: src/hotkeys/registry.ts:226
+#: src/hotkeys/registry.ts:236
 msgid "Jump to column"
 msgstr "Jump to column"
 
@@ -1294,7 +1319,7 @@ msgid "Key Passphrase"
 msgstr "Key Passphrase"
 
 #: src/hotkeys/HotkeysHelpDialog.tsx:44
-#: src/hotkeys/registry.ts:96
+#: src/hotkeys/registry.ts:99
 #: src/pages/settings/AppSetting.tsx:102
 #: src/pages/settings/HotkeysForm.tsx:69
 msgid "Keyboard shortcuts"
@@ -1326,8 +1351,8 @@ msgstr "Leave empty to keep current"
 msgid "Left"
 msgstr "Left"
 
-#: src/components/tables/CanvasTable.tsx:139
-#: src/components/tables/TanStackDataTable.tsx:955
+#: src/components/tables/CanvasTable.tsx:140
+#: src/components/tables/TanStackDataTable.tsx:958
 msgid "Less than"
 msgstr "Less than"
 
@@ -1335,8 +1360,8 @@ msgstr "Less than"
 msgid "Light"
 msgstr "Light"
 
-#: src/components/tables/CanvasTable.tsx:140
-#: src/components/tables/TanStackDataTable.tsx:956
+#: src/components/tables/CanvasTable.tsx:141
+#: src/components/tables/TanStackDataTable.tsx:959
 msgid "LIKE"
 msgstr "LIKE"
 
@@ -1424,11 +1449,11 @@ msgstr "Master password"
 msgid "Master password (if file is encrypted)"
 msgstr "Master password (if file is encrypted)"
 
-#: src/pages/sidebar/index.tsx:182
+#: src/pages/sidebar/index.tsx:221
 msgid "Match case: Off"
 msgstr "Match case: Off"
 
-#: src/pages/sidebar/index.tsx:181
+#: src/pages/sidebar/index.tsx:220
 msgid "Match case: On"
 msgstr "Match case: On"
 
@@ -1464,15 +1489,15 @@ msgstr "More actions"
 msgid "More pages"
 msgstr "More pages"
 
-#: src/hotkeys/registry.ts:303
+#: src/hotkeys/registry.ts:327
 msgid "Move 30 rows down"
 msgstr "Move 30 rows down"
 
-#: src/hotkeys/registry.ts:296
+#: src/hotkeys/registry.ts:320
 msgid "Move 30 rows up"
 msgstr "Move 30 rows up"
 
-#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:150
+#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:178
 msgid "Move down"
 msgstr "Move down"
 
@@ -1492,7 +1517,7 @@ msgstr "Move to the bottom"
 msgid "Move to the right"
 msgstr "Move to the right"
 
-#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:143
+#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:171
 msgid "Move up"
 msgstr "Move up"
 
@@ -1527,13 +1552,17 @@ msgstr "New line"
 msgid "Newline before semicolon"
 msgstr "Newline before semicolon"
 
-#: src/hotkeys/registry.ts:282
+#: src/hotkeys/registry.ts:306
 msgid "Next page"
 msgstr "Next page"
 
-#: src/hotkeys/registry.ts:169
+#: src/hotkeys/registry.ts:172
 msgid "Next tab"
 msgstr "Next tab"
+
+#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:218
+msgid "No"
+msgstr "No"
 
 #: src/pages/sidebar/dialog/ConnectionTransferDialog.tsx:68
 msgid "No connections to export"
@@ -1571,16 +1600,16 @@ msgstr "No pivot SQL yet. Run the pivot first."
 msgid "No query history yet"
 msgstr "No query history yet"
 
-#: src/components/views/TableView.tsx:723
+#: src/components/views/TableView.tsx:784
 msgid "No recent ORDER BY clauses"
 msgstr "No recent ORDER BY clauses"
 
 #: src/components/views/SchemaView.tsx:150
-#: src/pages/sidebar/index.tsx:197
+#: src/pages/sidebar/index.tsx:236
 msgid "No recent searches"
 msgstr "No recent searches"
 
-#: src/components/views/TableView.tsx:690
+#: src/components/views/TableView.tsx:750
 msgid "No recent WHERE clauses"
 msgstr "No recent WHERE clauses"
 
@@ -1626,13 +1655,13 @@ msgstr "None"
 msgid "Not available"
 msgstr "Not available"
 
-#: src/components/tables/CanvasTable.tsx:137
-#: src/components/tables/TanStackDataTable.tsx:953
+#: src/components/tables/CanvasTable.tsx:138
+#: src/components/tables/TanStackDataTable.tsx:956
 msgid "Not equals"
 msgstr "Not equals"
 
-#: src/components/tables/CanvasTable.tsx:141
-#: src/components/tables/TanStackDataTable.tsx:957
+#: src/components/tables/CanvasTable.tsx:142
+#: src/components/tables/TanStackDataTable.tsx:960
 msgid "NOT LIKE"
 msgstr "NOT LIKE"
 
@@ -1691,7 +1720,7 @@ msgid "Open"
 msgstr "Open"
 
 #: src/components/custom/OpenAnythingDialog.tsx:207
-#: src/hotkeys/registry.ts:89
+#: src/hotkeys/registry.ts:92
 msgid "Open anything"
 msgstr "Open anything"
 
@@ -1699,7 +1728,7 @@ msgstr "Open anything"
 msgid "Open anything ({openAnythingShortcut})"
 msgstr "Open anything ({openAnythingShortcut})"
 
-#: src/hotkeys/registry.ts:268
+#: src/hotkeys/registry.ts:292
 msgid "Open column menu"
 msgstr "Open column menu"
 
@@ -1734,7 +1763,7 @@ msgstr "Open in tab"
 msgid "Open Path"
 msgstr "Open Path"
 
-#: src/hotkeys/registry.ts:197
+#: src/hotkeys/registry.ts:200
 msgid "Open SQL editor"
 msgstr "Open SQL editor"
 
@@ -1742,8 +1771,8 @@ msgstr "Open SQL editor"
 msgid "Open SQL folder"
 msgstr "Open SQL folder"
 
-#: src/components/tables/CanvasTable.tsx:1010
-#: src/components/tables/TanStackDataTable.tsx:989
+#: src/components/tables/CanvasTable.tsx:1027
+#: src/components/tables/TanStackDataTable.tsx:992
 msgid "Open table"
 msgstr "Open table"
 
@@ -1800,14 +1829,14 @@ msgstr "pending"
 msgid "Percent is relative to all matching rows ({allRowsTotal}); shown groups may sum to less than 100%."
 msgstr "Percent is relative to all matching rows ({allRowsTotal}); shown groups may sum to less than 100%."
 
-#: src/components/tables/CanvasTable.tsx:126
-#: src/components/tables/TanStackDataTable.tsx:890
+#: src/components/tables/CanvasTable.tsx:127
+#: src/components/tables/TanStackDataTable.tsx:893
 #: src/components/views/ColumnHeaderMenu.tsx:111
 msgid "Pin to left"
 msgstr "Pin to left"
 
-#: src/components/tables/CanvasTable.tsx:127
-#: src/components/tables/TanStackDataTable.tsx:898
+#: src/components/tables/CanvasTable.tsx:128
+#: src/components/tables/TanStackDataTable.tsx:901
 #: src/components/views/ColumnHeaderMenu.tsx:117
 msgid "Pin to right"
 msgstr "Pin to right"
@@ -1824,8 +1853,8 @@ msgstr "Pivot"
 msgid "Pivot table"
 msgstr "Pivot table"
 
-#: src/components/tables/CanvasTable.tsx:131
-#: src/components/tables/TanStackDataTable.tsx:880
+#: src/components/tables/CanvasTable.tsx:132
+#: src/components/tables/TanStackDataTable.tsx:883
 msgid "Pivot with this column"
 msgstr "Pivot with this column"
 
@@ -1871,11 +1900,11 @@ msgstr "Preserve"
 msgid "Press keys…"
 msgstr "Press keys…"
 
-#: src/hotkeys/registry.ts:275
+#: src/hotkeys/registry.ts:299
 msgid "Previous page"
 msgstr "Previous page"
 
-#: src/hotkeys/registry.ts:176
+#: src/hotkeys/registry.ts:179
 msgid "Previous tab"
 msgstr "Previous tab"
 
@@ -1893,7 +1922,7 @@ msgstr "Primary foreground"
 msgid "Private Key"
 msgstr "Private Key"
 
-#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:109
+#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:137
 msgid "Properties"
 msgstr "Properties"
 
@@ -1941,26 +1970,26 @@ msgstr "Read csv file parameters, see: <0>csv parameters</0>"
 msgid "Ready"
 msgstr "Ready"
 
-#: src/components/views/TableView.tsx:722
+#: src/components/views/TableView.tsx:783
 msgid "Recent ORDER BY"
 msgstr "Recent ORDER BY"
 
-#: src/components/views/TableView.tsx:721
+#: src/components/views/TableView.tsx:782
 msgid "Recent ORDER BY clauses"
 msgstr "Recent ORDER BY clauses"
 
 #: src/components/views/SchemaView.tsx:148
 #: src/components/views/SchemaView.tsx:149
-#: src/pages/sidebar/index.tsx:195
-#: src/pages/sidebar/index.tsx:196
+#: src/pages/sidebar/index.tsx:234
+#: src/pages/sidebar/index.tsx:235
 msgid "Recent searches"
 msgstr "Recent searches"
 
-#: src/components/views/TableView.tsx:689
+#: src/components/views/TableView.tsx:749
 msgid "Recent WHERE"
 msgstr "Recent WHERE"
 
-#: src/components/views/TableView.tsx:688
+#: src/components/views/TableView.tsx:748
 msgid "Recent WHERE clauses"
 msgstr "Recent WHERE clauses"
 
@@ -1977,9 +2006,9 @@ msgid "Reference: <0>Shiki TextMate Grammar & Theme Playground</0>."
 msgstr "Reference: <0>Shiki TextMate Grammar & Theme Playground</0>."
 
 #: src/components/views/DataViewToolbar.tsx:180
-#: src/hotkeys/registry.ts:204
+#: src/hotkeys/registry.ts:214
 #: src/pages/settings/DiagnosticsPanel.tsx:197
-#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:129
+#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:157
 #: src/pages/sidebar/context-menu/TableContextMenu.tsx:314
 msgid "Refresh"
 msgstr "Refresh"
@@ -2011,16 +2040,16 @@ msgstr "Remove measure"
 
 #: src/components/PageTabs.tsx:249
 #: src/components/PageTabs.tsx:751
-#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:123
+#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:151
 #: src/pages/sidebar/dialog/RenameDialog.tsx:42
 msgid "Rename"
 msgstr "Rename"
 
-#: src/hotkeys/registry.ts:183
+#: src/hotkeys/registry.ts:186
 msgid "Rename connection"
 msgstr "Rename connection"
 
-#: src/hotkeys/registry.ts:162
+#: src/hotkeys/registry.ts:165
 msgid "Reopen closed tab"
 msgstr "Reopen closed tab"
 
@@ -2139,11 +2168,11 @@ msgstr "Run CTE {runCteName} in new tab ({0})"
 msgid "Run in new tab ({0})"
 msgstr "Run in new tab ({0})"
 
-#: src/hotkeys/registry.ts:117
+#: src/hotkeys/registry.ts:120
 msgid "Run SQL"
 msgstr "Run SQL"
 
-#: src/hotkeys/registry.ts:125
+#: src/hotkeys/registry.ts:128
 msgid "Run SQL in new tab"
 msgstr "Run SQL in new tab"
 
@@ -2180,7 +2209,7 @@ msgstr "Save ({0})"
 msgid "Save bastion hosts once, then reuse them when adding MySQL or Postgres connections."
 msgstr "Save bastion hosts once, then reuse them when adding MySQL or Postgres connections."
 
-#: src/hotkeys/registry.ts:148
+#: src/hotkeys/registry.ts:151
 msgid "Save SQL file"
 msgstr "Save SQL file"
 
@@ -2459,18 +2488,18 @@ msgstr "Some shortcuts share the same keys within a scope. Resolve conflicts by 
 msgid "Something went wrong"
 msgstr "Something went wrong"
 
-#: src/components/tables/CanvasTable.tsx:542
-#: src/components/tables/TanStackDataTable.tsx:858
+#: src/components/tables/CanvasTable.tsx:543
+#: src/components/tables/TanStackDataTable.tsx:861
 #: src/components/views/ColumnHeaderMenu.tsx:71
 msgid "Sort ascending"
 msgstr "Sort ascending"
 
-#: src/hotkeys/registry.ts:247
+#: src/hotkeys/registry.ts:264
 msgid "Sort by selected column"
 msgstr "Sort by selected column"
 
-#: src/components/tables/CanvasTable.tsx:547
-#: src/components/tables/TanStackDataTable.tsx:863
+#: src/components/tables/CanvasTable.tsx:548
+#: src/components/tables/TanStackDataTable.tsx:866
 #: src/components/views/ColumnHeaderMenu.tsx:77
 msgid "Sort descending"
 msgstr "Sort descending"
@@ -2505,7 +2534,7 @@ msgstr "SQL bookmarks"
 msgid "SQL copied"
 msgstr "SQL copied"
 
-#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:116
+#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:144
 msgid "SQL Editor"
 msgstr "SQL Editor"
 
@@ -2638,7 +2667,7 @@ msgstr "Tab width"
 
 #: src/components/PageTabs.tsx:653
 #: src/components/views/ColumnProfileDialog.tsx:442
-#: src/hotkeys/registry.ts:319
+#: src/hotkeys/registry.ts:343
 msgid "Table"
 msgstr "Table"
 
@@ -2658,7 +2687,7 @@ msgstr "Table renderer"
 msgid "Tables"
 msgstr "Tables"
 
-#: src/hotkeys/registry.ts:317
+#: src/hotkeys/registry.ts:341
 #: src/pages/sidebar/aside.tsx:186
 #: src/pages/sidebar/VerticalTabs.tsx:570
 msgid "Tabs"
@@ -2707,11 +2736,11 @@ msgstr "This will run {0} queries. Continue?"
 msgid "Time"
 msgstr "Time"
 
-#: src/hotkeys/registry.ts:82
+#: src/hotkeys/registry.ts:85
 msgid "Toggle focus between sidebar and content"
 msgstr "Toggle focus between sidebar and content"
 
-#: src/hotkeys/registry.ts:68
+#: src/hotkeys/registry.ts:71
 msgid "Toggle sidebar"
 msgstr "Toggle sidebar"
 
@@ -2721,7 +2750,7 @@ msgstr "Toggle sidebar"
 msgid "Toggle Sidebar"
 msgstr "Toggle Sidebar"
 
-#: src/hotkeys/registry.ts:289
+#: src/hotkeys/registry.ts:313
 msgid "Toggle value viewer"
 msgstr "Toggle value viewer"
 
@@ -2914,3 +2943,11 @@ msgstr "WV"
 #: src/pages/sidebar/context-menu/TableContextMenu.tsx:344
 msgid "Yes"
 msgstr "Yes"
+
+#: src/hotkeys/HotkeysRoot.tsx:572
+msgid "Yes, add folder"
+msgstr "Yes, add folder"
+
+#: src/pages/sidebar/context-menu/ConnectionContextMenu.tsx:226
+msgid "Yes, delete"
+msgstr "Yes, delete"

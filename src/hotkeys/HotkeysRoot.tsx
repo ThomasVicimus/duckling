@@ -1,11 +1,15 @@
-import { useLingui } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { HotkeysProvider } from '@tanstack/react-hotkeys';
-import { writeText } from '@tauri-apps/plugin-clipboard-manager';
+import { readText, writeText } from '@tauri-apps/plugin-clipboard-manager';
+import * as tauriDialog from '@tauri-apps/plugin-dialog';
 import { useAtomValue, useSetAtom } from 'jotai';
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 
+import { getDB, isExistingDir } from '@/api';
+import Dialog from '@/components/custom/Dialog';
 import { OpenAnythingDialog } from '@/components/custom/OpenAnythingDialog';
+import { Button } from '@/components/custom/ui/button';
 import { createScratchEditor } from '@/lib/scratchSql';
 import { openAnythingOpenAtom } from '@/stores/openAnything';
 import { activePanelsAtom } from '@/pages/sidebar/aside';
@@ -21,6 +25,7 @@ import {
   getSidebarFocus,
   getTabFocus,
   resolveTabSourcePath,
+  restorePrincipalFocus,
 } from '@/stores/focusBridge';
 import {
   getSidebarLayout,
@@ -48,6 +53,18 @@ function isConnectionRoot(node: NodeContextType | null): boolean {
   return false;
 }
 
+function stripSurroundingQuotes(raw: string): string {
+  const s = raw.trim();
+  if (
+    s.length >= 2 &&
+    ((s.startsWith('"') && s.endsWith('"')) ||
+      (s.startsWith("'") && s.endsWith("'")))
+  ) {
+    return s.slice(1, -1).trim();
+  }
+  return s;
+}
+
 function hasOpenOverlay(): boolean {
   return Boolean(
     document.querySelector('[role="dialog"], [role="menu"], [role="listbox"]'),
@@ -61,11 +78,16 @@ function hasOpenOverlay(): boolean {
 function HotkeysBindings({ children }: { children: ReactNode }) {
   const { t } = useLingui();
   const [helpOpen, setHelpOpen] = useState(false);
+  const [clipboardDirPrompt, setClipboardDirPrompt] = useState<string | null>(
+    null,
+  );
+  const confirmAddDirRef = useRef<HTMLButtonElement>(null);
   const openAnythingOpen = useAtomValue(openAnythingOpenAtom);
   const setOpenAnythingOpen = useSetAtom(openAnythingOpenAtom);
   const setActivePanels = useSetAtom(activePanelsAtom);
   const setDocs = useSetAtom(docsAtom);
   const selectedNode = useSelectedNodeStore((s) => s.selectedNode);
+  const appendDB = useDBListStore((s) => s.append);
   const updateDB = useDBListStore((s) => s.updateByConfig);
   const updateTab = useTabsStore((s) => s.update);
   const removeTab = useTabsStore((s) => s.remove);
@@ -74,8 +96,55 @@ function HotkeysBindings({ children }: { children: ReactNode }) {
   const currentId = useTabsStore((s) => s.currentId);
   const tabs = useTabsStore((s) => s.tabs);
 
-  const treeEnabled = !!selectedNode && !helpOpen && !openAnythingOpen;
-  const tableEnabled = !!currentId && !helpOpen && !openAnythingOpen;
+  const treeEnabled =
+    !!selectedNode && !helpOpen && !openAnythingOpen && !clipboardDirPrompt;
+  const tableEnabled =
+    !!currentId && !helpOpen && !openAnythingOpen && !clipboardDirPrompt;
+
+  useEffect(() => {
+    if (clipboardDirPrompt) {
+      requestAnimationFrame(() => {
+        confirmAddDirRef.current?.focus();
+      });
+    }
+  }, [clipboardDirPrompt]);
+
+  // Esc UX: return focus to principal navigation (sidebar tree or table grid)
+  // when escaping from an input or closing any modal/dialog.
+  useEffect(() => {
+    const onEscape = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      const target = e.target;
+      const overlayOpen = hasOpenOverlay();
+
+      if (overlayOpen) {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            if (!hasOpenOverlay()) {
+              restorePrincipalFocus(currentId);
+            }
+          });
+        });
+        return;
+      }
+
+      if (
+        target instanceof HTMLElement &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT') &&
+        !target.closest('.monaco-editor')
+      ) {
+        e.preventDefault();
+        target.blur();
+        restorePrincipalFocus(currentId);
+      }
+    };
+    window.addEventListener('keydown', onEscape);
+    return () => {
+      window.removeEventListener('keydown', onEscape);
+    };
+  }, [currentId]);
 
   const ensureDatabaseSidebarOpen = useCallback(
     (afterOpen: () => void) => {
@@ -228,6 +297,47 @@ function HotkeysBindings({ children }: { children: ReactNode }) {
     { enabled: tableEnabled },
   );
 
+  const addFolderConnection = useCallback(
+    async (folderPath: string) => {
+      try {
+        const data = await getDB({ path: folderPath, dialect: 'folder' });
+        await appendDB(data);
+        toast.success(t`Added data folder`);
+        ensureDatabaseSidebarOpen(() => {
+          getSidebarFocus()?.focusTree();
+        });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : String(err));
+      }
+    },
+    [appendDB, ensureDatabaseSidebarOpen, t],
+  );
+
+  const openAddFolderPicker = useCallback(async () => {
+    const res = await tauriDialog.open({ directory: true });
+    if (typeof res === 'string' && res) {
+      await addFolderConnection(res);
+    } else {
+      restorePrincipalFocus(currentId);
+    }
+  }, [addFolderConnection, currentId]);
+
+  useAppHotkey('connection.create', () => {
+    void (async () => {
+      try {
+        const clip = await readText();
+        const candidate = clip ? stripSurroundingQuotes(clip) : '';
+        if (candidate && (await isExistingDir(candidate))) {
+          setClipboardDirPrompt(candidate);
+          return;
+        }
+      } catch {
+        // Ignore clipboard errors and fall back to folder picker.
+      }
+      await openAddFolderPicker();
+    })();
+  });
+
   useAppHotkey(
     'table.fillWhereFromCell',
     withTableGuard(() => {
@@ -237,9 +347,25 @@ function HotkeysBindings({ children }: { children: ReactNode }) {
   );
 
   useAppHotkey(
+    'table.clearWhere',
+    withTableGuard(() => {
+      getTabFocus(currentId)?.clearWhere?.();
+    }),
+    { enabled: tableEnabled, preventDefault: false },
+  );
+
+  useAppHotkey(
     'table.sortColumn',
     withTableGuard(() => {
       getTabFocus(currentId)?.cycleSort?.();
+    }),
+    { enabled: tableEnabled, preventDefault: false },
+  );
+
+  useAppHotkey(
+    'table.clearSort',
+    withTableGuard(() => {
+      getTabFocus(currentId)?.clearSort?.();
     }),
     { enabled: tableEnabled, preventDefault: false },
   );
@@ -391,8 +517,63 @@ function HotkeysBindings({ children }: { children: ReactNode }) {
   return (
     <>
       {children}
-      <HotkeysHelpDialog open={helpOpen} onOpenChange={setHelpOpen} />
+      <HotkeysHelpDialog
+        open={helpOpen}
+        onOpenChange={(next) => {
+          setHelpOpen(next);
+          if (!next) {
+            requestAnimationFrame(() => restorePrincipalFocus(currentId));
+          }
+        }}
+      />
       <OpenAnythingDialog />
+      <Dialog
+        open={clipboardDirPrompt !== null}
+        onOpenChange={(next) => {
+          if (!next) {
+            setClipboardDirPrompt(null);
+            requestAnimationFrame(() => restorePrincipalFocus(currentId));
+          }
+        }}
+        title={<Trans>Add data folder</Trans>}
+        className="min-w-[min(440px,92vw)]"
+      >
+        <div className="flex flex-col gap-4 py-1">
+          <p className="text-sm text-muted-foreground">
+            <Trans>Create a data folder connection from clipboard path?</Trans>
+          </p>
+          <div className="rounded border bg-muted/50 px-2.5 py-1.5 font-mono text-xs break-all">
+            {clipboardDirPrompt}
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setClipboardDirPrompt(null);
+                void openAddFolderPicker();
+              }}
+            >
+              <Trans>Choose another…</Trans>
+            </Button>
+            <Button
+              ref={confirmAddDirRef}
+              type="button"
+              size="sm"
+              onClick={() => {
+                const dir = clipboardDirPrompt;
+                setClipboardDirPrompt(null);
+                if (dir) {
+                  void addFolderConnection(dir);
+                }
+              }}
+            >
+              <Trans>Yes, add folder</Trans>
+            </Button>
+          </div>
+        </div>
+      </Dialog>
     </>
   );
 }

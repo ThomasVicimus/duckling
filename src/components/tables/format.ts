@@ -187,6 +187,71 @@ function isFloatLike(dataType: DataType, type?: string): boolean {
   );
 }
 
+export function formatCellValueForSql(
+  value: unknown,
+  dataType?: DataType,
+  sqlType?: string,
+): unknown {
+  if (value === null || value === undefined) {
+    return value;
+  }
+
+  const isDateTime =
+    (dataType &&
+      DataType.isDate(dataType) &&
+      sqlType?.toLowerCase()?.includes("datetime")) ||
+    (dataType && DataType.isTimestamp(dataType)) ||
+    sqlTypeDateKind(sqlType) === "timestamp";
+
+  const isDateOnly =
+    !isDateTime &&
+    ((dataType && DataType.isDate(dataType)) ||
+      sqlTypeDateKind(sqlType) === "date");
+
+  if (isDateOnly) {
+    if (typeof value === "string") {
+      return value;
+    }
+    if (typeof value === "number" && Number.isFinite(value)) {
+      const abs = Math.abs(value);
+      if (abs >= 1e12) {
+        return dayjs.utc(value).format(DATE_FORMAT);
+      }
+      if (abs >= 1e9 && abs < 1e12) {
+        return dayjs.unix(value).utc().format(DATE_FORMAT);
+      }
+      return dayjs.utc("1970-01-01").add(value, "day").format(DATE_FORMAT);
+    }
+    if (typeof value === "bigint") {
+      return formatCellValueForSql(Number(value), dataType, sqlType);
+    }
+    if (value instanceof Date) {
+      return dayjs.utc(value).format(DATE_FORMAT);
+    }
+    return formatDateScalar(value, false);
+  }
+
+  if (isDateTime) {
+    if (typeof value === "string") {
+      return value;
+    }
+    if (dataType && DataType.isTimestamp(dataType)) {
+      return formatTimestampScalar(value, dataType);
+    }
+    return formatDateScalar(value, true);
+  }
+
+  if (dataType && DataType.isDecimal(dataType)) {
+    const { scale } = dataType;
+    return (value as { toString: () => string })
+      .toString()
+      .padStart(scale + 1, "0")
+      .replace(new RegExp(`(.{${scale}})$`), ".$1");
+  }
+
+  return value;
+}
+
 export function columnWidthSample(
   value: unknown,
   dataType: DataType,

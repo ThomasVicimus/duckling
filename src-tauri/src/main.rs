@@ -208,6 +208,7 @@ fn main() {
       cmd::sql_template::analyze_sql_template,
       cmd::sql_template::expand_sql_template,
       cmd::app::opened_files,
+      cmd::app::is_existing_dir,
       cmd::app::list_sql_dir,
       cmd::app::search_sql_contents,
       cmd::app::read_text_file,

@@ -35,6 +35,9 @@ vi.mock('@/stores/tauriStore', () => ({
   }),
 }));
 
+import { DateDay, DateMillisecond, TimestampMillisecond } from '@apache-arrow/ts';
+import { formatCellValueForSql } from '@/components/tables/format';
+import { buildCellPredicate } from '@/lib/sql/drillDown';
 import { findHotkeyConflicts, HOTKEYS } from '@/hotkeys/registry';
 import { formatHotkey } from '@/hotkeys/format';
 import {
@@ -60,6 +63,9 @@ describe('new keyboard shortcuts & registry', () => {
     expect(HOTKEYS['table.columnMenu'].hotkey).toBe('ContextMenu');
     expect(HOTKEYS['table.pageUp'].hotkey).toBe('PageUp');
     expect(HOTKEYS['table.pageDown'].hotkey).toBe('PageDown');
+    expect(HOTKEYS['table.clearWhere'].hotkey).toBe('Alt+Shift+F');
+    expect(HOTKEYS['table.clearSort'].hotkey).toBe('Alt+Shift+O');
+    expect(HOTKEYS['connection.create'].hotkey).toBe('Mod+Shift+N');
   });
 
   it('formats PageUp, PageDown, and ContextMenu cleanly', () => {
@@ -163,5 +169,40 @@ describe('focusBridge path helpers', () => {
         type: 'file',
       }),
     ).toBe('C:\\data\\q1\\report.parquet');
+  });
+});
+
+describe('formatCellValueForSql for Date and Timestamp columns', () => {
+  it('formats Arrow DateDay epoch days as YYYY-MM-DD SQL string literal', () => {
+    // 2026-01-15 is 20468 days since 1970-01-01
+    const formatted = formatCellValueForSql(20468, new DateDay(), 'DATE');
+    expect(formatted).toBe('2026-01-15');
+    expect(buildCellPredicate('trade_date', formatted, 'duckdb')).toBe(
+      `"trade_date" = '2026-01-15'`,
+    );
+  });
+
+  it('formats Arrow DateMillisecond epoch ms as YYYY-MM-DD in UTC', () => {
+    const ms = Date.UTC(2026, 0, 15, 0, 0, 0);
+    const formatted = formatCellValueForSql(ms, new DateMillisecond(), 'DATE');
+    expect(formatted).toBe('2026-01-15');
+    expect(buildCellPredicate('trade_date', formatted, 'duckdb')).toBe(
+      `"trade_date" = '2026-01-15'`,
+    );
+  });
+
+  it('formats Arrow TimestampMillisecond as YYYY-MM-DD HH:mm:ss', () => {
+    const ms = Date.UTC(2026, 0, 15, 9, 30, 0);
+    const formatted = formatCellValueForSql(
+      ms,
+      new TimestampMillisecond(),
+      'TIMESTAMP',
+    );
+    expect(formatted).toBe('2026-01-15 09:30:00');
+  });
+
+  it('preserves null and numeric values for non-date columns', () => {
+    expect(formatCellValueForSql(null, new DateDay(), 'DATE')).toBeNull();
+    expect(formatCellValueForSql(42, undefined, 'INTEGER')).toBe(42);
   });
 });

@@ -173,6 +173,15 @@ pub async fn list_ssh_config_hosts() -> Vec<connector::ssh_config::SshConfigHost
 }
 
 #[tauri::command]
+pub fn is_existing_dir(path: &str) -> bool {
+  let trimmed = path.trim();
+  if trimmed.is_empty() {
+    return false;
+  }
+  Path::new(trimmed).is_dir()
+}
+
+#[tauri::command]
 pub async fn list_sql_dir(path: &str) -> Result<TreeNode, String> {
   let p = Path::new(path);
   if !p.exists() {
