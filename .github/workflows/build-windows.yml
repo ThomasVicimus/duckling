@@ -28,6 +28,14 @@ jobs:
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: . -> target
+          cache-directories: target/duckdb-download
+
+      - name: Ensure DuckDB DLL cache is consistent
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "target/duckdb-download/x86_64-pc-windows-msvc")) {
+            Get-ChildItem "target/release/build" -Filter "libduckdb-sys-*" -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force
+          }
 
       - name: Install frontend dependencies
         run: pnpm install --frozen-lockfile
