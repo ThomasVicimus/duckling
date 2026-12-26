@@ -115,6 +115,7 @@ const Node = ({ tree, item, style }: NodeProps) => {
         <div
           key={item.getId()}
           ref={item.registerElement}
+          data-tree-item-id={item.getId()}
           onDoubleClick={(e) => {
             onClick(e);
             props.onDoubleClick?.();
@@ -133,7 +134,7 @@ const Node = ({ tree, item, style }: NodeProps) => {
           }}
           {...rowAttrs}
           {...props}
-          tabIndex={item.isFocused() ? 0 : -1}
+          tabIndex={0}
           style={{ paddingLeft: `${level * 16}px` }}
           className={cn(
             'group',
@@ -191,8 +192,12 @@ const Node = ({ tree, item, style }: NodeProps) => {
 
 const Inner = forwardRef<
   Virtualizer<HTMLDivElement, Element>,
-  { tree: TreeInstance<Node3Type> }
->(({ tree }, ref) => {
+  {
+    tree: TreeInstance<Node3Type>;
+    onSelectNode: (item: ItemInstance<Node3Type>) => void;
+    onDoubleClickNode: (item: ItemInstance<Node3Type>) => void;
+  }
+>(({ tree, onSelectNode, onDoubleClickNode }, ref) => {
   const parentRef = useRef<HTMLDivElement | null>(null);
 
   const virtualizer = useVirtualizer({
@@ -205,13 +210,116 @@ const Inner = forwardRef<
   useImperativeHandle(ref, () => virtualizer);
   const totalSize = virtualizer.getTotalSize();
 
+  const focusItemAt = (target: ItemInstance<Node3Type>, index: number) => {
+    target.setFocused();
+    tree.setSelectedItems([target.getId()]);
+    onSelectNode(target);
+    virtualizer.scrollToIndex(index, { align: 'auto' });
+    const tryFocus = () => {
+      const direct = target.getElement?.();
+      if (direct instanceof HTMLElement) {
+        direct.focus({ preventScroll: true });
+        return true;
+      }
+      const escaped = CSS.escape(target.getId());
+      const queried = parentRef.current?.querySelector<HTMLElement>(
+        `[data-tree-item-id="${escaped}"]`,
+      );
+      if (queried) {
+        queried.focus({ preventScroll: true });
+        return true;
+      }
+      return false;
+    };
+    if (!tryFocus()) {
+      requestAnimationFrame(() => {
+        tryFocus();
+      });
+    }
+  };
+
+  const handleTreeKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const items = tree.getItems();
+    if (items.length === 0) return;
+
+    const activeEl = document.activeElement as HTMLElement | null;
+    const activeId = activeEl?.dataset?.treeItemId;
+    let curIdx = activeId
+      ? items.findIndex((it) => it.getId() === activeId)
+      : -1;
+    if (curIdx < 0) {
+      const focused = tree.getFocusedItem?.();
+      if (focused) {
+        curIdx = items.findIndex((it) => it.getId() === focused.getId());
+      }
+    }
+    if (curIdx < 0) curIdx = 0;
+    const current = items[curIdx];
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      e.stopPropagation();
+      const nextIdx = Math.min(items.length - 1, curIdx + 1);
+      focusItemAt(items[nextIdx], nextIdx);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      e.stopPropagation();
+      const prevIdx = Math.max(0, curIdx - 1);
+      focusItemAt(items[prevIdx], prevIdx);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      e.stopPropagation();
+      focusItemAt(items[0], 0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      e.stopPropagation();
+      focusItemAt(items[items.length - 1], items.length - 1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      e.stopPropagation();
+      if (current.isFolder()) {
+        if (!current.isExpanded()) {
+          current.expand();
+        } else if (curIdx + 1 < items.length) {
+          focusItemAt(items[curIdx + 1], curIdx + 1);
+        }
+      }
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      e.stopPropagation();
+      if (current.isFolder() && current.isExpanded()) {
+        current.collapse();
+      } else {
+        const parent = current.getParent?.();
+        if (parent) {
+          const pIdx = items.findIndex((it) => it.getId() === parent.getId());
+          if (pIdx >= 0) {
+            focusItemAt(items[pIdx], pIdx);
+          }
+        }
+      }
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      e.stopPropagation();
+      if (current.isFolder()) {
+        if (current.isExpanded()) {
+          current.collapse();
+        } else {
+          current.expand();
+        }
+      } else {
+        onDoubleClickNode(current);
+      }
+    }
+  };
+
   return (
     <div
       ref={parentRef}
+      onKeyDown={handleTreeKeyDown}
       className="h-full overflow-auto overflow-x-hidden"
     >
       <div
-        {...tree.getContainerProps('Database explorer')}
         ref={tree.registerElement}
         className="tree w-full relative outline-none"
         style={{ height: `${totalSize}px` }}
@@ -393,7 +501,12 @@ export function TreeViewInner({
   useImperativeHandle(ref, () => tree);
   return (
     <div className="h-full min-h-0 overflow-hidden">
-      <Inner tree={tree} ref={virtualizer} />
+      <Inner
+        tree={tree}
+        ref={virtualizer}
+        onSelectNode={onSelectNode}
+        onDoubleClickNode={onDoubleClickNode}
+      />
     </div>
   );
 }

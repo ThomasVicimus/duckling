@@ -80,6 +80,7 @@ export const Loading = ({ className }: { className?: string }) => {
 
 export type SelectedCellType = {
   value?: string | number | ArrowDataType;
+  displayValue?: string;
   field?: string;
   col: number;
   row: number;
@@ -153,16 +154,24 @@ export function TableView({ context }: { context: TabContextType }) {
   const whereEditorRef = useRef<EditorRef>(null);
   const selectedCellRef = useRef<SelectedCellType | null>(null);
   const pendingFocusGridRef = useRef(false);
+  const loadingRef = useRef(loading);
+  loadingRef.current = loading;
+
+  const focusGridNow = useCallback(() => {
+    requestAnimationFrame(() => {
+      gridHandleRef.current?.focusGrid();
+    });
+  }, []);
 
   const scheduleFocusGrid = useCallback(() => {
     pendingFocusGridRef.current = true;
     requestAnimationFrame(() => {
-      if (!loading) {
+      if (!loadingRef.current) {
         pendingFocusGridRef.current = false;
         gridHandleRef.current?.focusGrid();
       }
     });
-  }, [loading]);
+  }, []);
 
   useEffect(() => {
     if (!loading && pendingFocusGridRef.current) {
@@ -223,9 +232,14 @@ export function TableView({ context }: { context: TabContextType }) {
   ]);
 
   const formatValueForColumn = useCallback(
-    (column: string, value: unknown): unknown => {
+    (column: string, value: unknown, displayValue?: string): unknown => {
       const colSchema = (tableSchema ?? []).find((c) => c.name === column);
-      return formatCellValueForSql(value, colSchema?.dataType, colSchema?.type);
+      return formatCellValueForSql(
+        value,
+        colSchema?.dataType,
+        colSchema?.type,
+        displayValue,
+      );
     },
     [tableSchema],
   );
@@ -367,7 +381,7 @@ export function TableView({ context }: { context: TabContextType }) {
         if (!col) return;
         const rawVal =
           cell?.record && col in cell.record ? cell.record[col] : cell?.value;
-        const formatted = formatValueForColumn(col, rawVal);
+        const formatted = formatValueForColumn(col, rawVal, cell?.displayValue);
         const predicate = buildCellPredicate(col, formatted, resolveDialect());
         if (!sqlWhere?.trim()) {
           setSQLWhere(predicate);
@@ -526,6 +540,7 @@ export function TableView({ context }: { context: TabContextType }) {
               schema={tableSchema ?? []}
               whereEditorRef={whereEditorRef}
               onRestoreGridFocus={scheduleFocusGrid}
+              onEscapeFocusGrid={focusGridNow}
             />
           </>
         }
@@ -636,11 +651,13 @@ export const InputToolbar = memo(function InputToolbar({
   schema,
   whereEditorRef,
   onRestoreGridFocus,
+  onEscapeFocusGrid,
 }: {
   context: TableContextType;
   schema: SchemaType[];
   whereEditorRef?: React.Ref<EditorRef>;
   onRestoreGridFocus?: () => void;
+  onEscapeFocusGrid?: () => void;
 }) {
   const setSQLWhere = usePageStore((s) => s.setSQLWhere);
   const setSQLOrderBy = usePageStore((s) => s.setSQLOrderBy);
@@ -763,7 +780,7 @@ export const InputToolbar = memo(function InputToolbar({
               initialValue={sqlWhere}
               onChange={setSQLWhere}
               onEnterDown={handleWhereEnter}
-              onEscapeDown={onRestoreGridFocus}
+              onEscapeDown={onEscapeFocusGrid ?? onRestoreGridFocus}
               completeMeta={whereCompleteMeta}
             />
           </div>
@@ -795,7 +812,7 @@ export const InputToolbar = memo(function InputToolbar({
               initialValue={sqlOrderBy}
               onChange={setSQLOrderBy}
               onEnterDown={handleOrderByEnter}
-              onEscapeDown={onRestoreGridFocus}
+              onEscapeDown={onEscapeFocusGrid ?? onRestoreGridFocus}
               completeMeta={orderCompleteMeta}
             />
           </div>

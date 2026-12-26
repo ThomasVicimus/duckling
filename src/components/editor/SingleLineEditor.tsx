@@ -1,7 +1,7 @@
 import { Editor, OnMount } from '@monaco-editor/react';
 
 import type { editor, IKeyboardEvent } from 'monaco-editor';
-import { useEffect, useImperativeHandle, useState } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 
 import { CompleteMetaType } from '@/ast/analyze';
 import {
@@ -39,6 +39,12 @@ export function SingleLineEditor({
   ...props
 }: SingleLineEditorProps) {
   const [value, setValue] = useState(initialValue ?? '');
+  const onChangeRef = useRef(props.onChange);
+  const onEnterDownRef = useRef(props.onEnterDown);
+  const onEscapeDownRef = useRef(props.onEscapeDown);
+  onChangeRef.current = props.onChange;
+  onEnterDownRef.current = props.onEnterDown;
+  onEscapeDownRef.current = props.onEscapeDown;
   const { handleEditorDidMount, editorRef } = useRegister({
     completeMeta,
   });
@@ -103,8 +109,8 @@ export function SingleLineEditor({
           e.preventDefault();
           e.stopPropagation();
 
-          props.onChange?.(editor.getValue());
-          props.onEnterDown?.(editor.getValue());
+          onChangeRef.current?.(editor.getValue());
+          onEnterDownRef.current?.(editor.getValue());
         }
       } else if (
         e.keyCode === monaco.KeyCode.Escape &&
@@ -113,15 +119,13 @@ export function SingleLineEditor({
         !e.ctrlKey &&
         !e.metaKey
       ) {
-        const suggestController = editor.getContribution<
-          editor.IEditorContribution & {
-            model: { state: number };
-          }
-        >('editor.contrib.suggestController');
-        if (!suggestController || suggestController.model.state === 0) {
+        const suggestVisible = Boolean(
+          editor.getDomNode()?.querySelector('.suggest-widget.visible'),
+        );
+        if (!suggestVisible) {
           e.preventDefault();
           e.stopPropagation();
-          props.onEscapeDown?.();
+          onEscapeDownRef.current?.();
         }
       }
     });

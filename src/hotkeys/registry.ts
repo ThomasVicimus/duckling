@@ -14,7 +14,8 @@ export type HotkeyCategory =
 export type HotkeyId =
   | 'sidebar.toggle'
   | 'sidebar.focusSearch'
-  | 'focus.toggleSidebarContent'
+  | 'focus.content'
+  | 'focus.sidebar'
   | 'openAnything'
   | 'hotkeys.help'
   | 'copy.path'
@@ -79,10 +80,17 @@ export const HOTKEYS: Record<HotkeyId, HotkeyDef> = {
     category: 'tree',
     scope: 'global',
   },
-  'focus.toggleSidebarContent': {
-    id: 'focus.toggleSidebarContent',
+  'focus.content': {
+    id: 'focus.content',
     hotkey: 'F6',
-    label: msg`Toggle focus between sidebar and content`,
+    label: msg`Focus table / editor`,
+    category: 'general',
+    scope: 'global',
+  },
+  'focus.sidebar': {
+    id: 'focus.sidebar',
+    hotkey: 'F7',
+    label: msg`Focus left panel`,
     category: 'general',
     scope: 'global',
   },

@@ -191,25 +191,42 @@ export function formatCellValueForSql(
   value: unknown,
   dataType?: DataType,
   sqlType?: string,
+  displayValue?: string,
 ): unknown {
   if (value === null || value === undefined) {
     return value;
   }
 
+  const dataTypeStr = dataType ? String(dataType).toLowerCase() : "";
+  const sqlTypeLower = sqlType?.toLowerCase() ?? "";
+
   const isDateTime =
     (dataType &&
       DataType.isDate(dataType) &&
-      sqlType?.toLowerCase()?.includes("datetime")) ||
+      sqlTypeLower.includes("datetime")) ||
     (dataType && DataType.isTimestamp(dataType)) ||
-    sqlTypeDateKind(sqlType) === "timestamp";
+    sqlTypeDateKind(sqlType) === "timestamp" ||
+    dataTypeStr.includes("timestamp") ||
+    dataTypeStr.includes("datetime");
 
   const isDateOnly =
     !isDateTime &&
     ((dataType && DataType.isDate(dataType)) ||
-      sqlTypeDateKind(sqlType) === "date");
+      sqlTypeDateKind(sqlType) === "date" ||
+      dataTypeStr.includes("date"));
 
   if (isDateOnly) {
+    if (
+      displayValue &&
+      /^\d{4}-\d{2}-\d{2}$/.test(displayValue.trim())
+    ) {
+      return displayValue.trim();
+    }
     if (typeof value === "string") {
+      const trimmed = value.trim();
+      if (/^-?\d+$/.test(trimmed)) {
+        return formatCellValueForSql(Number(trimmed), dataType, sqlType);
+      }
       return value;
     }
     if (typeof value === "number" && Number.isFinite(value)) {
@@ -232,7 +249,17 @@ export function formatCellValueForSql(
   }
 
   if (isDateTime) {
+    if (
+      displayValue &&
+      /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(displayValue.trim())
+    ) {
+      return displayValue.trim();
+    }
     if (typeof value === "string") {
+      const trimmed = value.trim();
+      if (/^-?\d+$/.test(trimmed)) {
+        return formatCellValueForSql(Number(trimmed), dataType, sqlType);
+      }
       return value;
     }
     if (dataType && DataType.isTimestamp(dataType)) {

@@ -752,6 +752,11 @@ function CanvasTable_({
   const emitSelectedCell = (table: ListTableAPI, col: number, row: number) => {
     lastCellRef.current = { col, row };
     const value = table.getCellRawValue(col, row);
+    const displayRaw = table.getCellValue(col, row);
+    const displayValue =
+      displayRaw === null || displayRaw === undefined
+        ? undefined
+        : String(displayRaw);
     const record = table.getRecordByCell?.(col, row) as
       | Record<string, unknown>
       | undefined;
@@ -762,7 +767,7 @@ function CanvasTable_({
     const cleanField = rawField.replace(/\s*[↑↓]\s*$/, '').trim();
     const field =
       cleanField && cleanField !== '__index__' ? cleanField : undefined;
-    onSelectedCell?.({ col, row, field, value, record });
+    onSelectedCell?.({ col, row, field, value, displayValue, record });
   };
 
   const focusTableElement = (table: ListTableAPI, container: HTMLDivElement) => {

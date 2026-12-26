@@ -66,6 +66,8 @@ describe('new keyboard shortcuts & registry', () => {
     expect(HOTKEYS['table.clearWhere'].hotkey).toBe('Alt+Shift+F');
     expect(HOTKEYS['table.clearSort'].hotkey).toBe('Alt+Shift+O');
     expect(HOTKEYS['connection.create'].hotkey).toBe('Mod+Shift+N');
+    expect(HOTKEYS['focus.content'].hotkey).toBe('F6');
+    expect(HOTKEYS['focus.sidebar'].hotkey).toBe('F7');
   });
 
   it('formats PageUp, PageDown, and ContextMenu cleanly', () => {
@@ -199,6 +201,13 @@ describe('formatCellValueForSql for Date and Timestamp columns', () => {
       'TIMESTAMP',
     );
     expect(formatted).toBe('2026-01-15 09:30:00');
+  });
+
+  it('formats numeric string Date32 values and prefers formatted displayValue', () => {
+    expect(formatCellValueForSql('20468', undefined, 'Date32')).toBe('2026-01-15');
+    expect(
+      formatCellValueForSql(20468, undefined, 'Date32', '2026-01-15'),
+    ).toBe('2026-01-15');
   });
 
   it('preserves null and numeric values for non-date columns', () => {

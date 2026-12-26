@@ -34,6 +34,7 @@ import {
 import { useTabsStore } from '@/stores/tabs';
 
 import { HotkeysHelpDialog } from './HotkeysHelpDialog';
+import { resolveHotkey } from './resolve';
 import { useAppHotkey } from './useAppHotkey';
 
 function isEditableTarget(target: EventTarget | null): boolean {
@@ -66,8 +67,45 @@ function stripSurroundingQuotes(raw: string): string {
 }
 
 function hasOpenOverlay(): boolean {
-  return Boolean(
-    document.querySelector('[role="dialog"], [role="menu"], [role="listbox"]'),
+  const els = document.querySelectorAll(
+    '[role="dialog"], [role="menu"], [role="listbox"]',
+  );
+  for (const el of els) {
+    if (!(el instanceof HTMLElement)) continue;
+    if (el.hidden || el.getAttribute('aria-hidden') === 'true') continue;
+    if (el.hasAttribute('data-closed') || el.dataset.state === 'closed') {
+      continue;
+    }
+    const rect = el.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function matchesSimpleHotkey(event: KeyboardEvent, combo: string): boolean {
+  const parts = combo
+    .toLowerCase()
+    .split('+')
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (parts.length === 0) return false;
+  const key = parts[parts.length - 1];
+  const needCtrl = parts.includes('ctrl') || parts.includes('control');
+  const needMeta = parts.includes('meta') || parts.includes('cmd');
+  const needMod = parts.includes('mod');
+  const needAlt = parts.includes('alt') || parts.includes('option');
+  const needShift = parts.includes('shift');
+  const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || '');
+  const expectCtrl = needCtrl || (needMod && !isMac);
+  const expectMeta = needMeta || (needMod && isMac);
+  return (
+    event.ctrlKey === expectCtrl &&
+    event.metaKey === expectMeta &&
+    event.altKey === needAlt &&
+    event.shiftKey === needShift &&
+    event.key.toLowerCase() === key
   );
 }
 
@@ -185,21 +223,52 @@ function HotkeysBindings({ children }: { children: ReactNode }) {
     });
   });
 
-  useAppHotkey('focus.toggleSidebarContent', () => {
-    const sidebar = getSidebarFocus();
-    if (sidebar?.isSidebarFocused()) {
-      const handled = getTabFocus(currentId)?.focusContent();
-      if (!handled) {
-        const editorEl = document.querySelector<HTMLElement>(
-          '.monaco-editor textarea',
-        );
-        editorEl?.focus();
-      }
-    } else {
-      ensureDatabaseSidebarOpen(() => {
-        getSidebarFocus()?.focusTree();
-      });
+  const focusContentNow = useCallback(() => {
+    const handled = getTabFocus(currentId)?.focusContent();
+    if (!handled) {
+      const editorEl = document.querySelector<HTMLElement>(
+        '.monaco-editor textarea',
+      );
+      editorEl?.focus();
     }
+  }, [currentId]);
+
+  const focusSidebarNow = useCallback(() => {
+    ensureDatabaseSidebarOpen(() => {
+      getSidebarFocus()?.focusTree();
+    });
+  }, [ensureDatabaseSidebarOpen]);
+
+  // Capture-phase fallback so F6/F7 (focus.content / focus.sidebar) work even
+  // when Monaco (WHERE bar / ORDER BY bar / SQL editor) swallows bubble keydown.
+  useEffect(() => {
+    const onCapture = (e: KeyboardEvent) => {
+      const target = e.target;
+      if (!(target instanceof HTMLElement) || !target.closest('.monaco-editor')) {
+        return;
+      }
+      if (matchesSimpleHotkey(e, resolveHotkey('focus.content'))) {
+        e.preventDefault();
+        e.stopPropagation();
+        focusContentNow();
+      } else if (matchesSimpleHotkey(e, resolveHotkey('focus.sidebar'))) {
+        e.preventDefault();
+        e.stopPropagation();
+        focusSidebarNow();
+      }
+    };
+    window.addEventListener('keydown', onCapture, true);
+    return () => {
+      window.removeEventListener('keydown', onCapture, true);
+    };
+  }, [focusContentNow, focusSidebarNow]);
+
+  useAppHotkey('focus.content', () => {
+    focusContentNow();
+  });
+
+  useAppHotkey('focus.sidebar', () => {
+    focusSidebarNow();
   });
 
   useAppHotkey('hotkeys.help', () => {
